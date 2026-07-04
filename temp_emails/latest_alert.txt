@@ -1,0 +1,18 @@
+Content-Type: multipart/mixed; boundary="===============7701420228310091932=="
+MIME-Version: 1.0
+From: visionassist-app@example.com
+To: amritasinha@guardian.com
+Subject: =?utf-8?q?=F0=9F=9A=A8_VisionAssist_Emergency_Alert?=
+
+--===============7701420228310091932==
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+
+RW1lcmdlbmN5IGFzc2lzdGFuY2UgaGFzIGJlZW4gYWN0aXZhdGVkLgoKVGhlIHVzZXIgbWF5IHJl
+cXVpcmUgaW1tZWRpYXRlIGFzc2lzdGFuY2UuCgpUaW1lOgoyMDI2LTA3LTAyIDE3OjI2OjE5CgpM
+aXZlIExvY2F0aW9uOgoKR29vZ2xlIE1hcHM6Cmh0dHBzOi8vbWFwcy5nb29nbGUuY29tLz9xPTIz
+LjgxODkzMTg5OTI2NjUwMiw4Ni40NDM5NjYwODU1NzQ1NgoKR2VuZXJhdGVkIGF1dG9tYXRpY2Fs
+bHkgYnkgVmlzaW9uQXNzaXN0IEFJLg==
+
+--===============7701420228310091932==--

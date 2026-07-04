@@ -1,0 +1,759 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+/* Global Overrides */
+html, body, [data-testid="stAppViewContainer"] {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+}
+
+/* Headings */
+h1 { font-size: var(--font-h1) !important; color: var(--text-color) !important; font-weight: 800 !important; }
+h2 { font-size: var(--font-h2) !important; color: var(--text-color) !important; font-weight: 700 !important; }
+h3 { font-size: var(--font-h3) !important; color: var(--text-color) !important; font-weight: 600 !important; }
+
+/* Text elements */
+p, li, label, span:not(.badge), small, div.stMarkdown p { 
+    font-size: var(--font-base) !important; 
+    color: var(--text-color) !important; 
+    line-height: 1.6 !important;
+}
+
+/* Sidebar Overrides for Developer Mode */
+[data-testid="stSidebar"] {
+    background-color: var(--sidebar-bg) !important;
+    border-right: 2px solid var(--sidebar-border) !important;
+}
+[data-testid="stSidebar"] * {
+    color: var(--text-color) !important;
+}
+
+/* High Contrast Glassmorphic Cards */
+.glass-card {
+    background: var(--card-bg) !important;
+    border: var(--card-border) !important;
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Extra Large Action Buttons (Generic fallback) */
+div.stButton > button {
+    background: var(--button-bg) !important;
+    color: var(--text-color) !important;
+    border: var(--button-border) !important;
+    padding: 12px 20px !important;
+    border-radius: 12px !important;
+    font-size: var(--font-base) !important;
+    font-weight: 800 !important;
+    width: 100% !important;
+    min-height: 70px !important;
+    height: auto !important;
+    transition: all 0.2s ease;
+}
+
+div.stButton > button:hover {
+    background: var(--button-hover-bg) !important;
+    color: var(--button-hover-color) !important;
+    transform: translateY(-2px);
+}
+
+/* File Uploader Contrast Fix - Force Dark Text on Light Background */
+[data-testid="stFileUploader"] *,
+[data-testid="stFileUploader"] span,
+[data-testid="stFileUploader"] p,
+[data-testid="stFileUploader"] label,
+[data-testid="stFileUploader"] small {
+    color: #0d1527 !important;
+}
+[data-testid="stFileUploader"] svg {
+    color: #0d1527 !important;
+    fill: #0d1527 !important;
+}
+
+/* Camera Input Contrast Fix - Force Dark Text on Light/Permission Backgrounds */
+div[data-testid="stCameraInput"] *,
+div[data-testid="stCameraInput"] span,
+div[data-testid="stCameraInput"] p,
+div[data-testid="stCameraInput"] label,
+div[data-testid="stCameraInput"] small,
+div[data-testid="stCameraInput"] a {
+    color: #000000 !important;
+}
+div[data-testid="stCameraInput"] svg {
+    color: #000000 !important;
+    fill: #000000 !important;
+}
+
+/* Ensure the button text color remains white */
+div[data-testid="stCameraInput"] button,
+div[data-testid="stCameraInput"] button * {
+    color: #ffffff !important;
+}
+
+/* Selectbox Dropdown Contrast Fix - Blue Background & Black Bold Text */
+.stSelectbox div[data-baseweb="select"] {
+    background-color: #2563eb !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 8px !important;
+}
+.stSelectbox div[data-baseweb="select"] div,
+.stSelectbox div[data-baseweb="select"] span,
+.stSelectbox div[data-baseweb="select"] p {
+    color: #000000 !important;
+    font-weight: bold !important;
+}
+.stSelectbox div[data-baseweb="select"] svg {
+    fill: #000000 !important;
+}
+
+/* Opened dropdown container styling */
+div[data-baseweb="popover"],
+div[data-baseweb="menu"],
+ul[role="listbox"] {
+    background-color: #2563eb !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 8px !important;
+}
+
+/* Individual dropdown options styling */
+div[role="option"],
+li[role="option"],
+[data-baseweb="menu"] li {
+    background-color: #2563eb !important;
+    color: #000000 !important;
+    font-weight: bold !important;
+    font-size: 20px !important;
+}
+
+/* Specific inner text elements of dropdown options */
+div[role="option"] *,
+li[role="option"] *,
+[data-baseweb="menu"] li * {
+    color: #000000 !important;
+    font-weight: bold !important;
+}
+
+/* Hover state for dropdown options */
+div[role="option"]:hover,
+div[role="option"]:hover *,
+li[role="option"]:hover,
+li[role="option"]:hover *,
+[data-baseweb="menu"] li:hover,
+[data-baseweb="menu"] li:hover * {
+    background-color: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+/* SOS Button pulse styling */
+.sos-pulse-btn-container button {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    border: 4px solid #ffffff !important;
+    border-radius: 16px !important;
+    width: 100% !important;
+    height: 90px !important;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    animation: pulse-sos 1.8s infinite;
+}
+
+/* Expander header contrast styling */
+[data-testid="stExpander"] {
+    background-color: var(--card-bg) !important;
+    border: var(--card-border) !important;
+}
+[data-testid="stExpander"] summary {
+    background-color: var(--expander-summary-bg) !important;
+    color: var(--text-color) !important;
+    font-weight: bold !important;
+    padding: 10px !important;
+}
+[data-testid="stExpander"] summary:hover {
+    background-color: var(--expander-summary-hover-bg) !important;
+    color: var(--expander-summary-hover-color) !important;
+}
+[data-testid="stExpander"] summary span {
+    color: inherit !important;
+}
+
+/* Sidebar and Expander accessibility text resizing */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] *,
+[data-testid="stSidebar"] div,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] select,
+[data-testid="stSidebar"] button,
+[data-testid="stSidebar"] a {
+    font-size: 40px !important;
+}
+
+div[data-testid="stExpander"],
+div[data-testid="stExpander"] *,
+div[data-testid="stExpander"] summary,
+div[data-testid="stExpander"] summary *,
+div[data-testid="stExpander"] label,
+div[data-testid="stExpander"] select,
+div[data-testid="stExpander"] button,
+div[data-testid="stExpander"] span,
+div[data-testid="stExpander"] p {
+    font-size: 40px !important;
+}
+
+/* --- WATCH DEMO BUTTON STYLING (RESTORED) --- */
+#watch-demo-btn-custom,
+#watch-demo-btn-custom *,
+.element-container:has(#hdr-watch-demo) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#hdr-watch-demo) + .element-container div[data-testid="stButton"] > button * {
+    font-size: 40px !important;
+    height: auto !important;
+    min-height: 80px !important;
+}
+
+/* --- TOUCH BUTTON BASE STYLES --- */
+#touch-btn-describe-button,
+#touch-btn-nav-button,
+#touch-btn-read-button,
+#touch-btn-objects-button,
+#touch-btn-assist-button,
+#touch-btn-currency-button,
+#touch-btn-repeat-button,
+#touch-btn-emergency-button,
+.element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    height: 100px !important;
+    min-height: 100px !important;
+    border: none !important;
+    border-radius: 20px !important;
+    padding: 10px 28px !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    transition: filter 0.2s, transform 0.15s, box-shadow 0.15s !important;
+}
+
+#touch-btn-describe-button:active,
+#touch-btn-nav-button:active,
+#touch-btn-read-button:active,
+#touch-btn-objects-button:active,
+#touch-btn-assist-button:active,
+#touch-btn-currency-button:active,
+#touch-btn-repeat-button:active,
+#touch-btn-emergency-button:active,
+.element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button:active,
+.element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button:active,
+.element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button:active,
+.element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button:active,
+.element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button:active,
+.element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button:active,
+.element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button:active,
+.element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button:active {
+    transform: scale(0.98) !important;
+}
+
+/* Force inner text elements to inherit properties to prevent global override */
+#touch-btn-describe-button *,
+#touch-btn-nav-button *,
+#touch-btn-read-button *,
+#touch-btn-objects-button *,
+#touch-btn-assist-button *,
+#touch-btn-currency-button *,
+#touch-btn-repeat-button *,
+#touch-btn-emergency-button *,
+.element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button * {
+    color: inherit !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+}
+
+/* Emojis / Icons via pseudo-elements */
+#touch-btn-describe-button::before,
+#touch-btn-nav-button::before,
+#touch-btn-read-button::before,
+#touch-btn-objects-button::before,
+#touch-btn-assist-button::before,
+#touch-btn-currency-button::before,
+#touch-btn-repeat-button::before,
+#touch-btn-emergency-button::before,
+.element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button::before,
+.element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button::before,
+.element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button::before,
+.element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button::before,
+.element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button::before,
+.element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button::before,
+.element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button::before,
+.element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button::before {
+    font-size: 32px !important;
+    margin-right: 14px !important;
+    display: inline-block !important;
+}
+
+#touch-btn-describe-button::before,
+.element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button::before {
+    content: "📷" !important;
+}
+
+#touch-btn-nav-button::before,
+.element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button::before {
+    content: "🗺️" !important;
+}
+
+#touch-btn-read-button::before,
+.element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button::before {
+    content: "📖" !important;
+}
+
+#touch-btn-objects-button::before,
+.element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button::before {
+    content: "📦" !important;
+}
+
+#touch-btn-assist-button::before,
+.element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button::before {
+    content: "🤝" !important;
+}
+
+#touch-btn-currency-button::before,
+.element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button::before {
+    content: "💵" !important;
+}
+
+#touch-btn-repeat-button::before,
+.element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button::before {
+    content: "🔁" !important;
+}
+
+#touch-btn-emergency-button::before,
+.element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button::before {
+    content: "🚨" !important;
+}
+
+/* Soft Pink = Describe My Surroundings */
+#touch-btn-describe-button,
+.element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button {
+    background-color: #FFC0CB !important;
+    color: #000000 !important;
+}
+#touch-btn-describe-button:hover,
+.element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.15) !important;
+}
+
+/* Green = Help Me Navigate */
+#touch-btn-nav-button,
+.element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button {
+    background-color: #00E676 !important;
+    color: #000000 !important;
+}
+#touch-btn-nav-button:hover,
+.element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.15) !important;
+}
+
+/* Cyan = Read Text / Image */
+#touch-btn-read-button,
+.element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button {
+    background-color: #00E5FF !important;
+    color: #000000 !important;
+}
+#touch-btn-read-button:hover,
+.element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.15) !important;
+}
+
+/* Purple = Identify Objects */
+#touch-btn-objects-button,
+.element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button {
+    background-color: #D500F9 !important;
+    color: #FFFFFF !important;
+}
+#touch-btn-objects-button:hover,
+.element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.15) !important;
+}
+
+/* Royal Blue = Assist Me */
+#touch-btn-assist-button,
+.element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button {
+    background-color: #2563EB !important;
+    color: #FFFFFF !important;
+}
+#touch-btn-assist-button:hover,
+.element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.15) !important;
+}
+
+/* Orange = Identify Currency */
+#touch-btn-currency-button,
+.element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button {
+    background-color: #FF9100 !important;
+    color: #000000 !important;
+}
+#touch-btn-currency-button:hover,
+.element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.15) !important;
+}
+
+/* Gray = Repeat Last Response */
+#touch-btn-repeat-button,
+.element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button {
+    background-color: #9E9E9E !important;
+    color: #000000 !important;
+}
+#touch-btn-repeat-button:hover,
+.element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.15) !important;
+}
+
+/* Bright Red = Emergency Help */
+#touch-btn-emergency-button,
+.element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button {
+    background-color: #FF1744 !important;
+    color: #FFFFFF !important;
+    border: var(--emergency-btn-border) !important;
+    animation: emergency-pulse 2s infinite !important;
+}
+#touch-btn-emergency-button:hover,
+.element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button:hover {
+    filter: brightness(1.2) !important;
+}
+
+/* Spacer class for touch controls grid */
+.touch-row-spacer {
+    height: 25px !important;
+}
+
+/* --- TAP TO TALK VOICE ASSISTANT PANEL --- */
+#voice-btn-custom,
+.element-container:has(#voice-btn-container) + .element-container div[data-testid="stButton"] > button {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 90% !important;
+    height: 750px !important;
+    margin: 30px auto !important;
+    background: #FFD400 !important;
+    background-color: #FFD400 !important;
+    background-image: none !important;
+    color: #000000 !important;
+    border: 5px solid #000000 !important;
+    border-radius: 24px !important;
+    cursor: pointer !important;
+    font-family: 'Outfit', 'Inter', sans-serif !important;
+    padding: 60px !important;
+    box-sizing: border-box !important;
+    animation: slowPulseGlow 2.5s infinite ease-in-out !important;
+    transition: transform 0.2s ease, filter 0.2s ease !important;
+    text-align: center !important;
+    white-space: pre-wrap !important;
+    line-height: 1.6 !important;
+}
+
+#voice-btn-custom:hover,
+.element-container:has(#voice-btn-container) + .element-container div[data-testid="stButton"] > button:hover {
+    transform: scale(1.02) !important;
+    filter: brightness(1.05) !important;
+    background-color: #FFD400 !important;
+    background-image: none !important;
+    color: #000000 !important;
+    border: 5px solid #000000 !important;
+}
+
+#voice-btn-custom:active,
+.element-container:has(#voice-btn-container) + .element-container div[data-testid="stButton"] > button:active {
+    transform: scale(0.98) !important;
+}
+
+/* Force all inner elements of Voice button to be black and inherit sizing */
+#voice-btn-custom *,
+.element-container:has(#voice-btn-container) + .element-container div[data-testid="stButton"] > button * {
+    color: #000000 !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+}
+
+#voice-btn-custom::before,
+.element-container:has(#voice-btn-container) + .element-container div[data-testid="stButton"] > button::before {
+    content: "🎤" !important;
+    font-size: 180px !important;
+    margin-bottom: 25px !important;
+    line-height: 1 !important;
+    display: block !important;
+    color: #000000 !important;
+}
+
+#voice-btn-custom,
+#voice-btn-custom *,
+#voice-btn-custom p,
+#voice-btn-custom span,
+#voice-btn-custom div,
+.element-container:has(#voice-btn-container) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#voice-btn-container) + .element-container div[data-testid="stButton"] > button * {
+    font-size: 100px !important;
+    font-weight: 900 !important;
+    color: #000000 !important;
+    line-height: 1.2 !important;
+}
+
+/* --- INDIAN EMERGENCY DASHBOARD STYLES --- */
+.element-container:has(#touch-btn-call-112) + .element-container div[data-testid="stButton"] > button {
+    background-color: #ef4444 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 4px solid #ffffff !important;
+    border-radius: 16px !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    font-size: 28px !important;
+    font-weight: bold !important;
+}
+.element-container:has(#touch-btn-call-112) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-call-112) + .element-container div[data-testid="stButton"] > button p,
+.element-container:has(#touch-btn-call-112) + .element-container div[data-testid="stButton"] > button span,
+.element-container:has(#touch-btn-call-112) + .element-container div[data-testid="stButton"] > button div {
+    font-size: 28px !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+.element-container:has(#touch-btn-call-112) + .element-container div[data-testid="stButton"] > button:hover {
+    background-color: #ef4444 !important;
+    filter: brightness(1.15) !important;
+}
+
+.element-container:has(#touch-btn-share-loc) + .element-container div[data-testid="stButton"] > button {
+    background-color: #10b981 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 4px solid #ffffff !important;
+    border-radius: 16px !important;
+    height: 70px !important;
+    min-height: 70px !important;
+    font-size: 22px !important;
+    font-weight: bold !important;
+}
+.element-container:has(#touch-btn-share-loc) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-share-loc) + .element-container div[data-testid="stButton"] > button p,
+.element-container:has(#touch-btn-share-loc) + .element-container div[data-testid="stButton"] > button span,
+.element-container:has(#touch-btn-share-loc) + .element-container div[data-testid="stButton"] > button div {
+    font-size: 22px !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+.element-container:has(#touch-btn-share-loc) + .element-container div[data-testid="stButton"] > button:hover {
+    background-color: #10b981 !important;
+    filter: brightness(1.15) !important;
+}
+
+.element-container:has(#touch-btn-cancel-emergency) + .element-container div[data-testid="stButton"] > button {
+    background-color: #64748b !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 4px solid #ffffff !important;
+    border-radius: 16px !important;
+    height: 70px !important;
+    min-height: 70px !important;
+    font-size: 24px !important;
+    font-weight: bold !important;
+}
+.element-container:has(#touch-btn-cancel-emergency) + .element-container div[data-testid="stButton"] > button *,
+.element-container:has(#touch-btn-cancel-emergency) + .element-container div[data-testid="stButton"] > button p,
+.element-container:has(#touch-btn-cancel-emergency) + .element-container div[data-testid="stButton"] > button span,
+.element-container:has(#touch-btn-cancel-emergency) + .element-container div[data-testid="stButton"] > button div {
+    font-size: 24px !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+.element-container:has(#touch-btn-cancel-emergency) + .element-container div[data-testid="stButton"] > button:hover {
+    background-color: #64748b !important;
+    filter: brightness(1.15) !important;
+}
+
+/* --- ENHANCED EMERGENCY STYLES --- */
+@keyframes emergency-flash-header {
+    0% { background-color: #8b0000; box-shadow: 0 0 15px #ff1744; }
+    50% { background-color: #ff1744; box-shadow: 0 0 35px #ff1744; }
+    100% { background-color: #8b0000; box-shadow: 0 0 15px #ff1744; }
+}
+.emergency-header-card {
+    animation: emergency-flash-header 1.5s infinite ease-in-out;
+    border: var(--emergency-header-border) !important;
+    padding: 24px;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+.emergency-header-title {
+    color: #ffffff !important;
+    font-size: 38px !important;
+    font-weight: 900 !important;
+    letter-spacing: 2px;
+    margin: 0 !important;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+}
+
+.emergency-warning-banner {
+    background-color: var(--emergency-warning-bg) !important;
+    border: var(--emergency-warning-border) !important;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+.emergency-warning-text {
+    color: var(--emergency-warning-text-color) !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+    margin: 0 !important;
+    line-height: 1.5 !important;
+}
+
+@keyframes emergency-siren-pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { transform: scale(1.03); box-shadow: 0 0 25px 10px rgba(239, 68, 68, 0.4); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.element-container:has(#touch-btn-emergency-voice) + .element-container div[data-testid="stButton"] > button {
+    background-color: #ef4444 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    animation: emergency-siren-pulse 1.8s infinite !important;
+    min-height: 85px !important;
+    font-size: 28px !important;
+    font-weight: 900 !important;
+    border: 4px solid #ffffff !important;
+    border-radius: 16px !important;
+}
+
+.element-container:has(#touch-btn-emergency-voice) + .element-container div[data-testid="stButton"] > button * {
+    font-size: 28px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+}
+
+/* --- COMMAND SPEECH RECORDING MIC PULSE --- */
+@keyframes pulse-mic {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.6; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- DYNAMIC FULL-SCREEN CAMERA OVERLAY --- */
+button[data-testid="stCameraInputButton"], 
+div[data-testid="stCameraInput"] button {
+    font-size: 40px !important;
+    height: 100px !important;
+    font-weight: 900 !important;
+    background-color: #ef4444 !important;
+    color: #ffffff !important;
+    border: 4px solid #ffffff !important;
+    border-radius: 20px !important;
+    text-transform: uppercase !important;
+    margin-top: 15px !important;
+}
+
+div[data-testid="stCameraInput"] video {
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
+}
+
+div[data-testid="stCameraInput"] {
+    max-width: 640px !important;
+    margin: 0 auto !important;
+    margin-top: 0px !important;
+    padding-top: 0px !important;
+}
+
+div[data-testid="stCameraInput"] div {
+    height: auto !important;
+    min-height: 0px !important;
+}
+
+@keyframes collapseInstructions {
+    0% {
+        opacity: 1;
+        max-height: 400px;
+        padding: 40px;
+        margin-top: 15px;
+        border-width: 4px;
+        margin-bottom: 20px;
+    }
+    90% {
+        opacity: 0;
+        max-height: 0px;
+        padding: 0px 40px;
+        margin-top: 0px;
+        border-width: 0px;
+        margin-bottom: 0px;
+    }
+    100% {
+        opacity: 0;
+        max-height: 0px;
+        padding: 0px;
+        margin-top: 0px;
+        border-width: 0px;
+        border-style: none;
+        margin-bottom: 0px;
+        display: none !important;
+    }
+}
+
+#camera-instructions {
+    animation: collapseInstructions 0.6s forwards;
+    animation-delay: 2s;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+
+
+/* --- SPEECH RECOGNITION (STT) WAKE WORD IFRAME COMPONENT --- */
+#va-wrap {
+    text-align: center;
+    padding: 6px 4px;
+}
+#va-btn {
+    width: 100%;
+    padding: 18px 0;
+    font-size: 26px;
+    font-weight: 900;
+    border: 3px solid rgba(255, 255, 255, .2);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background .25s, transform .1s;
+}
+#va-btn:active {
+    transform: scale(.97);
+}
+#va-status {
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    min-height: 22px;
+}
