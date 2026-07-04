@@ -678,73 +678,206 @@ div[data-testid="stExpander"] p {
 }
 
 /* --- DYNAMIC FULL-SCREEN CAMERA OVERLAY --- */
-button[data-testid="stCameraInputButton"], 
-div[data-testid="stCameraInput"] button {
-    font-size: 40px !important;
-    height: 100px !important;
-    font-weight: 900 !important;
-    background-color: #ef4444 !important;
-    color: #ffffff !important;
-    border: 4px solid #ffffff !important;
-    border-radius: 20px !important;
-    text-transform: uppercase !important;
-    margin-top: 15px !important;
+/* --- DYNAMIC FULL-SCREEN CAMERA OVERLAY --- */
+
+/* Live Camera Wrapper */
+div[data-testid="stCameraInput"] {
+    width: 90% !important;
+    max-width: 800px !important;
+    height: 550px !important;
+    margin: 20px auto !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background-color: #000000 !important;
 }
 
 div[data-testid="stCameraInput"] video {
     width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
+    height: 100% !important;
     object-fit: cover !important;
+    border-radius: 0px !important;
+}
+
+/* Take Photo button styling */
+button[data-testid="stCameraInputButton"], 
+div[data-testid="stCameraInput"] button {
+    height: 85px !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    background: #ef4444 !important;
+    background-color: #ef4444 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 3px solid #ffffff !important;
     border-radius: 12px !important;
+    width: 100% !important;
+    margin-top: 15px !important;
+    text-transform: uppercase !important;
 }
 
-div[data-testid="stCameraInput"] {
-    max-width: 640px !important;
-    margin: 0 auto !important;
-    margin-top: 0px !important;
-    padding-top: 0px !important;
+/* --- CAMERA MODE ANIMATIONS AND TRANSITIONS --- */
+
+/* Main portal fade out when camera is active */
+.portal-main-elements {
+    opacity: 1;
+    max-height: 5000px;
+    transition: opacity 0.5s ease-in-out, max-height 0.5s ease-in-out;
 }
 
-div[data-testid="stCameraInput"] div {
-    height: auto !important;
-    min-height: 0px !important;
+html:has(#camera-mode-marker) .portal-main-elements {
+    animation: fadeOutPortal 0.5s forwards;
+    animation-delay: 0.8s; /* After 0.8 seconds, fade out */
 }
 
-@keyframes collapseInstructions {
+@keyframes fadeOutPortal {
     0% {
         opacity: 1;
-        max-height: 400px;
-        padding: 40px;
-        margin-top: 15px;
-        border-width: 4px;
-        margin-bottom: 20px;
+        max-height: 5000px;
     }
-    90% {
+    99% {
         opacity: 0;
         max-height: 0px;
-        padding: 0px 40px;
-        margin-top: 0px;
-        border-width: 0px;
-        margin-bottom: 0px;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
     }
     100% {
         opacity: 0;
         max-height: 0px;
-        padding: 0px;
-        margin-top: 0px;
-        border-width: 0px;
-        border-style: none;
-        margin-bottom: 0px;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
         display: none !important;
     }
 }
 
-#camera-instructions {
-    animation: collapseInstructions 0.6s forwards;
-    animation-delay: 2s;
+/* Camera Portal Interface fade in */
+.camera-portal-interface {
+    opacity: 0;
+    max-height: 0px;
     overflow: hidden;
-    box-sizing: border-box;
+    transition: opacity 0.5s ease-in-out, max-height 0.5s ease-in-out;
+}
+
+html:has(#camera-mode-marker) .camera-portal-interface {
+    animation: fadeInCamera 0.5s forwards;
+    animation-delay: 1.0s; /* Fade in after main portal fades out */
+}
+
+@keyframes fadeInCamera {
+    0% {
+        opacity: 0;
+        max-height: 0px;
+    }
+    1% {
+        opacity: 0;
+        max-height: 2000px;
+        overflow: visible;
+    }
+    100% {
+        opacity: 1;
+        max-height: 2000px;
+        overflow: visible;
+    }
+}
+
+/* Captured Image container (centered, rounded corners, white border) */
+.camera-captured-container {
+    width: 90% !important;
+    max-width: 800px !important;
+    height: 500px !important;
+    margin: 20px auto !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    background-color: #000000 !important;
+}
+
+.camera-captured-container img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    border-radius: 0px !important;
+}
+
+/* Analyzing Indicator & Results Card styling */
+.camera-analyzing-card,
+.camera-result-card {
+    background-color: #000000 !important;
+    border: 2px solid #ef4444 !important;
+    border-radius: 16px !important;
+    padding: 30px !important;
+    width: 90% !important;
+    max-width: 800px !important;
+    margin: 20px auto !important;
+    text-align: center !important;
+}
+
+.camera-analyzing-card h2 {
+    color: #ef4444 !important;
+    font-size: 36px !important;
+    margin-bottom: 10px !important;
+}
+
+.camera-result-card h2 {
+    color: #10b981 !important;
+    font-size: 36px !important;
+    margin-bottom: 15px !important;
+}
+
+.camera-result-card p {
+    color: #ffffff !important;
+    font-size: 28px !important;
+    line-height: 1.6 !important;
+}
+
+/* Button wrappers for camera modes */
+.camera-cancel-btn-container button {
+    height: 85px !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    background: #374151 !important;
+    background-color: #374151 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 3px solid #ffffff !important;
+    border-radius: 12px !important;
+    width: 100% !important;
+    margin-top: 15px !important;
+}
+
+.camera-retake-btn-container button {
+    height: 85px !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    background: #1e3a8a !important;
+    background-color: #1e3a8a !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 3px solid #ffffff !important;
+    border-radius: 12px !important;
+    width: 100% !important;
+}
+
+.camera-home-btn-container button {
+    height: 85px !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    background: #15803d !important;
+    background-color: #15803d !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 3px solid #ffffff !important;
+    border-radius: 12px !important;
+    width: 100% !important;
 }
 
 

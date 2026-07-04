@@ -1259,10 +1259,17 @@ if st.session_state.get("demo_active", False):
     demo.play_demo()
     st.stop()
 
-# ==============================================================================
-# UI MODE 1: ACCESSIBILITY PORTAL (PRIMARY WORKFLOW)
-# ==============================================================================
 if st.session_state.accessibility_mode:
+    in_camera_mode = (
+        st.session_state.get("camera_active", False) or 
+        st.session_state.get("camera_analyzing", False) or 
+        st.session_state.get("camera_completed", False)
+    )
+    if in_camera_mode:
+        st.markdown("<div id='camera-mode-marker'></div>", unsafe_allow_html=True)
+        
+    st.markdown("<div class='portal-main-elements'>", unsafe_allow_html=True)
+
     # 2-Column Header with Watch Demo button
     col_hdr1, col_hdr2 = st.columns([3, 1])
     with col_hdr1:
@@ -1272,46 +1279,6 @@ if st.session_state.accessibility_mode:
         if st.button("▶️ Watch Demo", key="watch_demo_hdr_btn", use_container_width=True):
             st.session_state.demo_active = True
             st.rerun()
-            
-
-        
-
-
-    # --- DYNAMIC FULL-SCREEN CAMERA OVERLAY AT THE TOP ---
-    if st.session_state.camera_active:
-        if not st.session_state.get("camera_announced", False):
-            st.session_state.camera_announced = True
-            speak_and_play("Starting camera.")
-            
-        # Scroll to top JavaScript
-        st.html("""
-        <script>
-        setTimeout(() => {
-            const doc = window.parent ? window.parent.document : document;
-            doc.documentElement.scrollTop = 0;
-            doc.body.scrollTop = 0;
-            if (window.parent) {
-                window.parent.scrollTo(0, 0);
-            }
-        }, 100);
-        </script>
-        """)
-
-        st.markdown("""
-        <div id="camera-instructions" style="text-align: center; padding: 40px; background-color: #000000; border-radius: 16px; margin-top: 15px; border: 4px solid #ef4444; margin-bottom: 20px;">
-            <h1 style="font-size: 70px !important; color: #ef4444 !important; font-weight: 900; margin: 0 0 20px 0; letter-spacing: 2px;">📷 CAMERA ACTIVE</h1>
-            <p style="font-size: 32px !important; color: #ffffff !important; font-weight: bold; margin: 0 0 25px 0;">📸 Point your camera toward the object.</p>
-            <p style="font-size: 28px !important; color: #facc15 !important; font-weight: bold; margin: 0 0 10px 0;">👉 Please press TAKE PHOTO.</p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        st.html("<div id='camera-anchor'></div>")
-        cam_image = st.camera_input("Capture Shutter Feed", key=f"cam_input_{st.session_state.get('camera_session_id', 0)}", label_visibility="collapsed")
-        if cam_image:
-            st.session_state.uploaded_img = Image.open(cam_image)
-            st.session_state.trigger_analysis = True
-            st.rerun()
-        st.stop() # Prevent any other content from rendering
             
 
     
@@ -1923,6 +1890,144 @@ Generated automatically by VisionAssist AI."""
             speak_and_play(f"Guardian contact {g_name} saved successfully.", wait=True)
             st.success(f"Saved: {g_name}")
             st.rerun()
+
+    # Close the portal-main-elements container
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    # --- CAMERA MODE WORKFLOW AND INTERFACE (RESTORED & ENHANCED) ---
+    if in_camera_mode:
+        st.markdown("<div class='camera-portal-interface'>", unsafe_allow_html=True)
+        
+        # 1. Live Camera Mode
+        if st.session_state.get("camera_active", False):
+            if not st.session_state.get("camera_announced", False):
+                st.session_state.camera_announced = True
+                speak_and_play("Starting camera.")
+                
+            st.markdown("""
+            <div class="camera-analyzing-card" style="border: 2px solid #ef4444 !important;">
+                <h1 style="font-size: 42px !important; color: #ef4444 !important; font-weight: 900; margin: 0 0 10px 0; letter-spacing: 2px;">📷 CAMERA ACTIVE</h1>
+                <p style="font-size: 22px !important; color: #ffffff !important; font-weight: bold; margin: 0;">Point your camera toward the object.</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            st.html("<div id='camera-anchor'></div>")
+            cam_image = st.camera_input("Capture Shutter Feed", key=f"cam_input_{st.session_state.get('camera_session_id', 0)}", label_visibility="collapsed")
+            
+            # Cancel Button
+            st.markdown("<div class='camera-cancel-btn-container'>", unsafe_allow_html=True)
+            if st.button("❌ Cancel", key="btn_cancel_camera_mode", use_container_width=True):
+                st.session_state.camera_active = False
+                st.session_state.debug_camera_activated = False
+                st.rerun()
+            st.markdown("</div>", unsafe_allow_html=True)
+            
+            if cam_image:
+                st.session_state.captured_img_data = Image.open(cam_image)
+                st.session_state.camera_active = False
+                st.session_state.camera_analyzing = True
+                speak_and_play("Analyzing image. Please wait.")
+                st.rerun()
+                
+        # 2. Analyzing Mode
+        elif st.session_state.get("camera_analyzing", False):
+            st.markdown("<div class='camera-captured-container'>", unsafe_allow_html=True)
+            st.image(st.session_state.captured_img_data, use_container_width=True)
+            st.markdown("</div>", unsafe_allow_html=True)
+            
+            st.markdown("""
+            <div class="camera-analyzing-card">
+                <h2>⏳ Analyzing Image...</h2>
+                <p>Please wait while the AI processes your image.</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            # Run the AI logic
+            cmd = st.session_state.get("current_command", "")
+            st.session_state.current_command = "" # reset
+            
+            # Call route_and_solve_task (synchronously)
+            with st.spinner("Analyzing image..."):
+                result = route_and_solve_task(st.session_state.captured_img_data, cmd)
+                
+                # Save response
+                st.session_state.last_response_text = result["final_response"]
+                st.session_state.response_received_time = time.time()
+                
+                # Save to speech replay agent memory
+                from agents.speech_replay_agent import save_last_response
+                # Map invoked agent to friendly name
+                agent_name = "Supervisor Agent"
+                if result["agents_invoked"]:
+                    primary_agent = result["agents_invoked"][0]
+                    if primary_agent == "Scene Agent":
+                        agent_name = "Describe My Surroundings"
+                    elif primary_agent == "Text Reader":
+                        agent_name = "Read Text / Image"
+                    elif primary_agent == "Object Detector":
+                        agent_name = "Identify Objects"
+                    elif primary_agent == "Navigation Assistant":
+                        agent_name = "Help Me Navigate"
+                    elif primary_agent == "Daily Assistant":
+                        agent_name = "Identify Currency" if "currency" in cmd.lower() else "Daily Assistant"
+                    elif primary_agent == "Currency Recognition":
+                        agent_name = "Identify Currency"
+                    elif primary_agent == "Assist Agent":
+                        agent_name = "Assist Me"
+                    elif primary_agent == "Emergency SOS":
+                        agent_name = "Emergency Help"
+                save_last_response(agent_name, result["final_response"])
+                
+                # Save log to history
+                st.session_state.history.insert(0, {
+                    "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    "type": ", ".join(result["agents_invoked"]) if result["agents_invoked"] else "Supervisor Agent",
+                    "summary": cmd,
+                    "details": result["final_response"]
+                })
+                
+                st.session_state.camera_analyzing = False
+                st.session_state.camera_completed = True
+                
+                st.session_state.play_audio = None
+                speak_and_play("Analysis complete. " + result["final_response"])
+                st.rerun()
+                
+        # 3. Completed/Results Mode
+        elif st.session_state.get("camera_completed", False):
+            st.markdown("<div class='camera-captured-container'>", unsafe_allow_html=True)
+            st.image(st.session_state.captured_img_data, use_container_width=True)
+            st.markdown("</div>", unsafe_allow_html=True)
+            
+            st.markdown(f"""
+            <div class="camera-result-card">
+                <h2>🔊 AI Analysis Response</h2>
+                <p style="font-size: 26px !important; line-height: 1.5; font-weight: bold;">{st.session_state.last_response_text}</p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            col_res1, col_res2 = st.columns(2)
+            with col_res1:
+                # Retake Photo
+                st.markdown("<div class='camera-retake-btn-container'>", unsafe_allow_html=True)
+                if st.button("🔄 Retake Photo", key="btn_camera_retake", use_container_width=True):
+                    st.session_state.camera_completed = False
+                    st.session_state.camera_active = True
+                    st.session_state.camera_session_id = st.session_state.get("camera_session_id", 0) + 1
+                    st.rerun()
+                st.markdown("</div>", unsafe_allow_html=True)
+            with col_res2:
+                # Back to Home
+                st.markdown("<div class='camera-home-btn-container'>", unsafe_allow_html=True)
+                if st.button("🏠 Back to Home", key="btn_camera_home", use_container_width=True):
+                    st.session_state.camera_completed = False
+                    st.session_state.camera_active = False
+                    st.session_state.debug_camera_activated = False
+                    st.session_state.captured_img_data = None
+                    st.rerun()
+                st.markdown("</div>", unsafe_allow_html=True)
+                
+        st.markdown("</div>", unsafe_allow_html=True)
 
     # --- AUTOMATIC SMOOTH SCROLLING WRAPPER ---
     if st.session_state.get("scroll_to"):
