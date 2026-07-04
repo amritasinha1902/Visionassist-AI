@@ -240,7 +240,7 @@ div[data-testid="stExpander"] p {
     border: none !important;
     border-radius: 20px !important;
     padding: 10px 28px !important;
-    font-size: 28px !important;
+    font-size: 42px !important;
     font-weight: 800 !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
     transition: filter 0.2s, transform 0.15s, box-shadow 0.15s !important;
@@ -304,7 +304,7 @@ div[data-testid="stExpander"] p {
 .element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button::before,
 .element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button::before,
 .element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button::before {
-    font-size: 32px !important;
+    font-size: 64px !important;
     margin-right: 14px !important;
     display: inline-block !important;
 }
