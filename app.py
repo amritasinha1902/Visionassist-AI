@@ -1267,26 +1267,6 @@ if st.session_state.accessibility_mode:
     )
     if in_camera_mode:
         st.markdown("<div id='camera-mode-marker'></div>", unsafe_allow_html=True)
-        st.html("""
-        <script>
-        (function() {
-            function scrollToTop() {
-                const doc = window.parent ? window.parent.document : document;
-                doc.documentElement.scrollTop = 0;
-                doc.body.scrollTop = 0;
-                if (window.parent) {
-                    window.parent.scrollTo(0, 0);
-                }
-            }
-            scrollToTop();
-            setTimeout(scrollToTop, 100);
-            setTimeout(scrollToTop, 300);
-            setTimeout(scrollToTop, 600);
-            setTimeout(scrollToTop, 1000);
-            setTimeout(scrollToTop, 1400);
-        })();
-        </script>
-        """)
         
     st.markdown("<div class='portal-main-elements'>", unsafe_allow_html=True)
 
@@ -1931,7 +1911,7 @@ Generated automatically by VisionAssist AI."""
             </div>
             """, unsafe_allow_html=True)
             
-            st.html("<div id='camera-anchor'></div>")
+            st.markdown("<div id='camera-anchor'></div>", unsafe_allow_html=True)
             cam_image = st.camera_input("Capture Shutter Feed", key=f"cam_input_{st.session_state.get('camera_session_id', 0)}", label_visibility="collapsed")
             
             # Cancel Button
@@ -2053,18 +2033,25 @@ Generated automatically by VisionAssist AI."""
     if st.session_state.get("scroll_to"):
         target = st.session_state.scroll_to
         st.session_state.scroll_to = None
-        st.html(f"""
+        st.markdown(f"""
         <script>
-        setTimeout(() => {{
-            const doc = window.parent ? window.parent.document : document;
-            const targetId = "{target}-anchor";
-            const el = doc.getElementById(targetId);
-            if (el) {{
-                el.scrollIntoView({{ behavior: "smooth", block: "start" }});
+        (function() {{
+            function doScroll() {{
+                var el = document.getElementById("{target}-anchor");
+                if (el) {{
+                    el.scrollIntoView({{ behavior: "smooth", block: "start" }});
+                }} else {{
+                    // Fallback: scroll to bottom where camera typically renders
+                    window.scrollTo({{ top: document.body.scrollHeight, behavior: "smooth" }});
+                }}
             }}
-        }}, 400);
+            // Retry multiple times to beat any competing renders
+            setTimeout(doScroll, 300);
+            setTimeout(doScroll, 800);
+            setTimeout(doScroll, 1500);
+        }})();
         </script>
-        """)
+        """, unsafe_allow_html=True)
 
 
 
