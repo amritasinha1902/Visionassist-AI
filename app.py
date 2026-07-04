@@ -1267,6 +1267,26 @@ if st.session_state.accessibility_mode:
     )
     if in_camera_mode:
         st.markdown("<div id='camera-mode-marker'></div>", unsafe_allow_html=True)
+        st.html("""
+        <script>
+        (function() {
+            function scrollToTop() {
+                const doc = window.parent ? window.parent.document : document;
+                doc.documentElement.scrollTop = 0;
+                doc.body.scrollTop = 0;
+                if (window.parent) {
+                    window.parent.scrollTo(0, 0);
+                }
+            }
+            scrollToTop();
+            setTimeout(scrollToTop, 100);
+            setTimeout(scrollToTop, 300);
+            setTimeout(scrollToTop, 600);
+            setTimeout(scrollToTop, 1000);
+            setTimeout(scrollToTop, 1400);
+        })();
+        </script>
+        """)
         
     st.markdown("<div class='portal-main-elements'>", unsafe_allow_html=True)
 

@@ -722,15 +722,17 @@ div[data-testid="stCameraInput"] button {
 /* --- CAMERA MODE ANIMATIONS AND TRANSITIONS --- */
 
 /* Main portal fade out when camera is active */
-.portal-main-elements {
+.portal-main-elements,
+html:has(#camera-mode-marker) .main .block-container > div.element-container:not(:has(.camera-portal-interface)):not(:has(#camera-mode-marker)) {
     opacity: 1;
     max-height: 5000px;
     transition: opacity 0.5s ease-in-out, max-height 0.5s ease-in-out;
 }
 
-html:has(#camera-mode-marker) .portal-main-elements {
-    animation: fadeOutPortal 0.5s forwards;
-    animation-delay: 0.8s; /* After 0.8 seconds, fade out */
+html:has(#camera-mode-marker) .portal-main-elements,
+html:has(#camera-mode-marker) .main .block-container > div.element-container:not(:has(.camera-portal-interface)):not(:has(#camera-mode-marker)) {
+    animation: fadeOutPortal 0.5s forwards !important;
+    animation-delay: 0.8s !important; /* After 0.8 seconds, fade out */
 }
 
 @keyframes fadeOutPortal {
@@ -756,16 +758,18 @@ html:has(#camera-mode-marker) .portal-main-elements {
 }
 
 /* Camera Portal Interface fade in */
-.camera-portal-interface {
+.camera-portal-interface,
+html:has(#camera-mode-marker) .main .block-container > div.element-container:has(.camera-portal-interface) {
     opacity: 0;
     max-height: 0px;
     overflow: hidden;
     transition: opacity 0.5s ease-in-out, max-height 0.5s ease-in-out;
 }
 
-html:has(#camera-mode-marker) .camera-portal-interface {
-    animation: fadeInCamera 0.5s forwards;
-    animation-delay: 1.0s; /* Fade in after main portal fades out */
+html:has(#camera-mode-marker) .camera-portal-interface,
+html:has(#camera-mode-marker) .main .block-container > div.element-container:has(.camera-portal-interface) {
+    animation: fadeInCamera 0.5s forwards !important;
+    animation-delay: 1.0s !important; /* Fade in after main portal fades out */
 }
 
 @keyframes fadeInCamera {
