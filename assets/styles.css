@@ -352,7 +352,9 @@ div[data-testid="stExpander"] p {
 /* Soft Pink = Describe My Surroundings */
 #touch-btn-describe-button,
 .element-container:has(#touch-btn-describe) + .element-container div[data-testid="stButton"] > button {
+    background: #FFC0CB !important;
     background-color: #FFC0CB !important;
+    background-image: none !important;
     color: #000000 !important;
 }
 #touch-btn-describe-button:hover,
@@ -363,7 +365,9 @@ div[data-testid="stExpander"] p {
 /* Green = Help Me Navigate */
 #touch-btn-nav-button,
 .element-container:has(#touch-btn-nav) + .element-container div[data-testid="stButton"] > button {
+    background: #00E676 !important;
     background-color: #00E676 !important;
+    background-image: none !important;
     color: #000000 !important;
 }
 #touch-btn-nav-button:hover,
@@ -374,7 +378,9 @@ div[data-testid="stExpander"] p {
 /* Cyan = Read Text / Image */
 #touch-btn-read-button,
 .element-container:has(#touch-btn-read) + .element-container div[data-testid="stButton"] > button {
+    background: #00E5FF !important;
     background-color: #00E5FF !important;
+    background-image: none !important;
     color: #000000 !important;
 }
 #touch-btn-read-button:hover,
@@ -385,7 +391,9 @@ div[data-testid="stExpander"] p {
 /* Purple = Identify Objects */
 #touch-btn-objects-button,
 .element-container:has(#touch-btn-objects) + .element-container div[data-testid="stButton"] > button {
+    background: #D500F9 !important;
     background-color: #D500F9 !important;
+    background-image: none !important;
     color: #FFFFFF !important;
 }
 #touch-btn-objects-button:hover,
@@ -396,7 +404,9 @@ div[data-testid="stExpander"] p {
 /* Royal Blue = Assist Me */
 #touch-btn-assist-button,
 .element-container:has(#touch-btn-assist) + .element-container div[data-testid="stButton"] > button {
+    background: #2563EB !important;
     background-color: #2563EB !important;
+    background-image: none !important;
     color: #FFFFFF !important;
 }
 #touch-btn-assist-button:hover,
@@ -407,7 +417,9 @@ div[data-testid="stExpander"] p {
 /* Orange = Identify Currency */
 #touch-btn-currency-button,
 .element-container:has(#touch-btn-currency) + .element-container div[data-testid="stButton"] > button {
+    background: #FF9100 !important;
     background-color: #FF9100 !important;
+    background-image: none !important;
     color: #000000 !important;
 }
 #touch-btn-currency-button:hover,
@@ -418,7 +430,9 @@ div[data-testid="stExpander"] p {
 /* Gray = Repeat Last Response */
 #touch-btn-repeat-button,
 .element-container:has(#touch-btn-repeat) + .element-container div[data-testid="stButton"] > button {
+    background: #9E9E9E !important;
     background-color: #9E9E9E !important;
+    background-image: none !important;
     color: #000000 !important;
 }
 #touch-btn-repeat-button:hover,
@@ -429,7 +443,9 @@ div[data-testid="stExpander"] p {
 /* Bright Red = Emergency Help */
 #touch-btn-emergency-button,
 .element-container:has(#touch-btn-emergency) + .element-container div[data-testid="stButton"] > button {
+    background: #FF1744 !important;
     background-color: #FF1744 !important;
+    background-image: none !important;
     color: #FFFFFF !important;
     border: var(--emergency-btn-border) !important;
     animation: emergency-pulse 2s infinite !important;
