@@ -20,12 +20,38 @@ p, li, label, span:not(.badge), small, div.stMarkdown p {
 }
 
 /* Sidebar Overrides for Developer Mode */
-[data-testid="stSidebar"] {
+[data-testid="stSidebar"]{
     background-color: var(--sidebar-bg) !important;
-    border-right: 2px solid var(--sidebar-border) !important;
+    border-right:2px solid var(--sidebar-border) !important;
+
+    width:300px !important;
+    min-width:300px !important;
+    max-width:300px !important;
 }
-[data-testid="stSidebar"] * {
-    color: var(--text-color) !important;
+
+/* Sidebar headings */
+[data-testid="stSidebar"] h1{
+    font-size:30px !important;
+    font-weight:700 !important;
+}
+
+[data-testid="stSidebar"] h2{
+    font-size:24px !important;
+    font-weight:700 !important;
+}
+
+[data-testid="stSidebar"] h3{
+    font-size:20px !important;
+    font-weight:700 !important;
+}
+/* Sidebar text */
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] li,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span{
+
+    font-size:18px !important;
+    line-height:1.7 !important;
 }
 
 /* High Contrast Glassmorphic Cards */
@@ -187,9 +213,16 @@ li[role="option"]:hover *,
 [data-testid="stSidebar"] p,
 [data-testid="stSidebar"] label,
 [data-testid="stSidebar"] select,
-[data-testid="stSidebar"] button,
+[data-testid="stSidebar"] button{
+
+    font-size:24px !important;
+}
 [data-testid="stSidebar"] a {
-    font-size: 40px !important;
+    font-size: 20px !important;
+}
+[data-testid="stSidebar"] > div:first-child{
+    padding-left:18px !important;
+    padding-right:18px !important;
 }
 
 div[data-testid="stExpander"],
@@ -201,7 +234,7 @@ div[data-testid="stExpander"] select,
 div[data-testid="stExpander"] button,
 div[data-testid="stExpander"] span,
 div[data-testid="stExpander"] p {
-    font-size: 40px !important;
+    
 }
 
 /* --- WATCH DEMO BUTTON STYLING (RESTORED) --- */
@@ -212,6 +245,47 @@ div[data-testid="stExpander"] p {
     font-size: 40px !important;
     height: auto !important;
     min-height: 80px !important;
+}
+
+/* --- SETTINGS HEADER BUTTON STYLING --- */
+#settings-btn-custom,
+#settings-btn-custom *,
+.element-container:has(#hdr-settings-btn) + .element-container div[data-testid="stButton"] > button,
+.element-container:has(#hdr-settings-btn) + .element-container div[data-testid="stButton"] > button * {
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    height: auto !important;
+    min-height: 55px !important;
+    min-width: 170px !important;
+    border-radius: 14px !important;
+    color: #ffffff !important;
+}
+
+#settings-btn-custom,
+.element-container:has(#hdr-settings-btn) + .element-container div[data-testid="stButton"] > button {
+    background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%) !important;
+    background-image: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%) !important;
+    border: 2px solid rgba(255, 255, 255, 0.25) !important;
+    transition: all 0.25s ease !important;
+}
+
+#settings-btn-custom:hover,
+.element-container:has(#hdr-settings-btn) + .element-container div[data-testid="stButton"] > button:hover {
+    background: linear-gradient(135deg, #6366f1 0%, #60a5fa 100%) !important;
+    background-image: linear-gradient(135deg, #6366f1 0%, #60a5fa 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4) !important;
+}
+
+#settings-btn-custom:focus-visible,
+.element-container:has(#hdr-settings-btn) + .element-container div[data-testid="stButton"] > button:focus-visible {
+    outline: 3px solid #93c5fd !important;
+    outline-offset: 3px !important;
+}
+
+#settings-btn-custom:active,
+.element-container:has(#hdr-settings-btn) + .element-container div[data-testid="stButton"] > button:active {
+    transform: scale(0.97) !important;
 }
 
 /* --- TOUCH BUTTON BASE STYLES --- */
@@ -682,24 +756,24 @@ div[data-testid="stExpander"] p {
 
 /* Live Camera Wrapper */
 div[data-testid="stCameraInput"] {
-    width: 90% !important;
-    max-width: 800px !important;
-    height: 550px !important;
-    margin: 20px auto !important;
-    border: 2px solid #ffffff !important;
+    width: 100% !important;
+    max-width: 1100px !important;
+    min-height: 700px !important;
+    margin: 0 auto 20px auto !important;
+    border: 3px solid #ffffff !important;
     border-radius: 18px !important;
     overflow: hidden !important;
-    box-sizing: border-box !important;
     display: flex !important;
-    flex-direction: column !important;
-    background-color: #000000 !important;
+    justify-content: center !important;
+    align-items: center !important;
+    background: #000 !important;
 }
 
 div[data-testid="stCameraInput"] video {
     width: 100% !important;
-    height: 100% !important;
+    min-height: 700px !important;
     object-fit: cover !important;
-    border-radius: 0px !important;
+    border-radius: 0 !important;
 }
 
 /* Take Photo button styling */

@@ -28,7 +28,7 @@ def run_local_smtp_server():
                     if not chunk:
                         return
                     line += chunk
-                
+
                 line_str = line.decode('utf-8', errors='ignore').strip()
                 if in_data:
                     if line_str == ".":
@@ -272,14 +272,14 @@ class SoundDeviceMicrophone(sr.AudioSource):
             blocksize=self.CHUNK
         )
         self.sd_stream.start()
-        
+
         class StreamWrapper:
             def __init__(self, sd_stream):
                 self.sd_stream = sd_stream
             def read(self, num_frames):
                 data, overflow = self.sd_stream.read(num_frames)
                 return data.tobytes()
-                
+
         self.stream = StreamWrapper(self.sd_stream)
         return self
 
@@ -298,32 +298,32 @@ def speak_and_play(text: str, wait: bool = False):
     st.session_state.last_response_text = text
     if not st.session_state.voice_output_enabled:
         return
-        
+
     # Extract voice response section if present
     spoken_text = text
     has_prefix = text.startswith("Analysis complete. ")
     raw_content = text[19:] if has_prefix else text
-    
+
     if "VOICE RESPONSE" in raw_content:
         parts = raw_content.split("VOICE RESPONSE")
         voice_part = parts[-1].strip()
         voice_part = voice_part.lstrip("=-#* \n\r\t")
         if voice_part:
             spoken_text = "Analysis complete. " + voice_part if has_prefix else voice_part
-        
+
     audio_bytes = text_to_speech_bytes(spoken_text)
     if audio_bytes:
         st.session_state.last_audio_bytes = audio_bytes
-        
+
         # Save to temp file and play on Windows host
         import tempfile
         import os
         import ctypes
         import uuid
-        
+
         temp_dir = os.path.join(os.getcwd(), "temp_audio_files")
         os.makedirs(temp_dir, exist_ok=True)
-        
+
         # Cleanup old temp audio files that are no longer locked/playing
         for f in os.listdir(temp_dir):
             if f.endswith(".mp3"):
@@ -331,20 +331,20 @@ def speak_and_play(text: str, wait: bool = False):
                     os.remove(os.path.join(temp_dir, f))
                 except Exception:
                     pass
-                    
+
         filename = f"audio_{uuid.uuid4().hex}.mp3"
         temp_path = os.path.join(temp_dir, filename)
-        
+
         try:
             with open(temp_path, "wb") as f:
                 f.write(audio_bytes)
-            
+
             path = os.path.abspath(temp_path).replace('/', '\\')
-            
+
             # Close previous channel
             ctypes.windll.winmm.mciSendStringW('close voice_audio', None, 0, 0)
             ctypes.windll.winmm.mciSendStringW(f'open "{path}" type mpegvideo alias voice_audio', None, 0, 0)
-            
+
             if wait:
                 ctypes.windll.winmm.mciSendStringW('play voice_audio wait', None, 0, 0)
                 ctypes.windll.winmm.mciSendStringW('close voice_audio', None, 0, 0)
@@ -364,16 +364,16 @@ def speak_and_play_host_raw(text: str):
         import os
         import ctypes
         import uuid
-        
+
         temp_dir = os.path.join(os.getcwd(), "temp_audio_files")
         os.makedirs(temp_dir, exist_ok=True)
         filename = f"audio_{uuid.uuid4().hex}.mp3"
         temp_path = os.path.join(temp_dir, filename)
-        
+
         try:
             with open(temp_path, "wb") as f:
                 f.write(audio_bytes)
-            
+
             path = os.path.abspath(temp_path).replace('/', '\\')
             ctypes.windll.winmm.mciSendStringW(f'open "{path}" type mpegvideo alias voice_audio', None, 0, 0)
             ctypes.windll.winmm.mciSendStringW('play voice_audio wait', None, 0, 0)
@@ -392,13 +392,13 @@ def send_emergency_email(subject: str, body: str, to_email: str) -> bool:
     import os
     from email.mime.text import MIMEText
     from email.mime.multipart import MIMEMultipart
-    
+
     smtp_server = os.environ.get("SMTP_SERVER") or st.session_state.get("smtp_server", "smtp.gmail.com")
     smtp_port = os.environ.get("SMTP_PORT") or st.session_state.get("smtp_port", 587)
     smtp_username = os.environ.get("SMTP_USERNAME") or st.session_state.get("smtp_username", "")
     smtp_password = os.environ.get("SMTP_PASSWORD") or st.session_state.get("smtp_password", "")
     sender_email = os.environ.get("SENDER_EMAIL") or st.session_state.get("sender_email", "")
-    
+
     is_local = False
     if not smtp_username or not smtp_password:
         smtp_server = "127.0.0.1"
@@ -406,21 +406,21 @@ def send_emergency_email(subject: str, body: str, to_email: str) -> bool:
         is_local = True
         sender_email = "visionassist-app@example.com"
         print("[SMTP CLIENT] No credentials set. Routing alert to local SMTP server (127.0.0.1:1025)...")
-        
+
     if isinstance(smtp_port, str):
         try:
             smtp_port = int(smtp_port)
         except ValueError:
             smtp_port = 587 if not is_local else 1025
-            
+
     if not sender_email:
         sender_email = smtp_username if smtp_username else "visionassist-app@example.com"
-        
+
     print(f"[SMTP CLIENT] Sending email via {smtp_server}:{smtp_port} to {to_email}")
-    
+
     if "api_logs" not in st.session_state:
         st.session_state.api_logs = []
-        
+
     log_entry = {
         "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "endpoint": "SMTP Email Dispatch",
@@ -428,14 +428,14 @@ def send_emergency_email(subject: str, body: str, to_email: str) -> bool:
         "status": "Attempting..."
     }
     st.session_state.api_logs.insert(0, log_entry)
-    
+
     try:
         msg = MIMEMultipart()
         msg['From'] = sender_email
         msg['To'] = to_email
         msg['Subject'] = subject
         msg.attach(MIMEText(body, 'plain', 'utf-8'))
-        
+
         if smtp_port == 465:
             server = smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=10)
         else:
@@ -444,13 +444,13 @@ def send_emergency_email(subject: str, body: str, to_email: str) -> bool:
             if not is_local:
                 server.starttls()
                 server.ehlo()
-            
+
         if not is_local and smtp_username and smtp_password:
             server.login(smtp_username, smtp_password)
-            
+
         server.sendmail(sender_email, [to_email], msg.as_string())
         server.quit()
-        
+
         st.session_state.api_logs[0]["status"] = "Success (250)"
         return True
     except Exception as e:
@@ -464,7 +464,7 @@ def call_emergency_api(endpoint: str, data: dict):
     # Simulated/Realistic local API server address
     url = f"http://localhost:8000{endpoint}"
     print(f"[API CLIENT] POST {url} | Payload: {data}")
-    
+
     if "api_logs" not in st.session_state:
         st.session_state.api_logs = []
     st.session_state.api_logs.insert(0, {
@@ -473,7 +473,7 @@ def call_emergency_api(endpoint: str, data: dict):
         "payload": data,
         "status": "Attempting..."
     })
-    
+
     try:
         import urllib.request
         import json
@@ -524,7 +524,7 @@ def check_internet_connection():
 def listen_for_wake_word_precalibrated(r: sr.Recognizer) -> bool:
     start_time = time.time()
     wake_variations = ["hey vision", "hey vison", "hi vision", "hay vision", "hey visions"]
-    
+
     with SoundDeviceMicrophone() as source:
         # We do NOT adjust for ambient noise here because it is done once before this
         while time.time() - start_time < 15:
@@ -538,7 +538,7 @@ def listen_for_wake_word_precalibrated(r: sr.Recognizer) -> bool:
                     text_clean = text.strip().lower()
                     print(f"[DEBUG] Wake word heard: '{text_clean}'")
                     st.session_state.debug_recognized_speech = text
-                    
+
                     best_match = process.extractOne(text_clean, wake_variations, scorer=fuzz.WRatio)
                     if best_match:
                         matched_str, score, idx = best_match
@@ -559,7 +559,7 @@ def listen_for_wake_word_precalibrated(r: sr.Recognizer) -> bool:
 def record_fixed_duration(seconds=5, sample_rate=44100) -> bytes:
     # Render placeholder for listening progress
     status_placeholder = st.empty()
-    
+
     # Animated pulsing mic display as a fixed floating viewport overlay
     status_placeholder.markdown("""
     <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0,0,0,0.75); z-index: 99998; backdrop-filter: blur(5px);"></div>
@@ -569,24 +569,24 @@ def record_fixed_duration(seconds=5, sample_rate=44100) -> bytes:
         <h3 style="color: #ffffff; font-size: 24px !important; font-weight: bold; margin: 0;">Listening (0/5 sec)</h3>
     </div>
     """, unsafe_allow_html=True)
-    
+
     recording_data = []
     chunk_size = 1024
-    
+
     # Start continuous recording using sounddevice
     with sd.InputStream(samplerate=sample_rate, channels=1, dtype='int16') as stream:
         start_time = time.time()
         last_update_sec = -1
-        
+
         while True:
             elapsed = time.time() - start_time
             if elapsed >= seconds:
                 break
-                
+
             # Read chunk (blocks until frames are available)
             data, overflow = stream.read(chunk_size)
             recording_data.append(data)
-            
+
             # Update UI progress every second
             current_sec = int(elapsed)
             if current_sec != last_update_sec and current_sec < seconds:
@@ -599,7 +599,7 @@ def record_fixed_duration(seconds=5, sample_rate=44100) -> bytes:
                     <h3 style="color: #ffffff; font-size: 24px !important; font-weight: bold; margin: 0;">Listening ({current_sec}/5 sec)</h3>
                 </div>
                 """, unsafe_allow_html=True)
-                
+
     # Listening Complete
     status_placeholder.markdown("""
     <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0,0,0,0.75); z-index: 99998; backdrop-filter: blur(5px);"></div>
@@ -608,17 +608,17 @@ def record_fixed_duration(seconds=5, sample_rate=44100) -> bytes:
         <h2 style="color: #10b981; font-size: 36px !important; font-weight: 800; margin: 0 0 10px 0;">Listening Complete</h2>
     </div>
     """, unsafe_allow_html=True)
-    
+
     # Wait a tiny moment to show 'Listening Complete' before UI transitions
     time.sleep(0.5)
     status_placeholder.empty()
-    
+
     # Combine chunks
     if recording_data:
         full_recording = np.concatenate(recording_data, axis=0)
     else:
         full_recording = np.zeros((0, 1), dtype='int16')
-        
+
     return full_recording.tobytes()
 
 # --- FUZZY MATCH COMMANDS ---
@@ -626,9 +626,9 @@ def match_command(speech_text: str) -> tuple:
     normalized = normalize_command(speech_text)
     if not normalized:
         return None, 0.0
-        
+
     c = normalized.lower()
-    
+
     # Preprocessing fuzzy variations for the examples
     if any(phrase in c for phrase in ["describe surrounding", "describe surroundings", "surround me", "tell me around", "what is around me", "what is around", "what is surrounding", "surroundings", "around me"]):
         c = "describe my surroundings"
@@ -654,7 +654,7 @@ def match_command(speech_text: str) -> tuple:
         "Repeat response",
         "Emergency help"
     ]
-    
+
     best_match = process.extractOne(c, choices, scorer=fuzz.WRatio)
     if best_match:
         matched_str, score, idx = best_match
@@ -672,7 +672,7 @@ def speak_text(text: str):
             voice_part = voice_part.lstrip("=-#* \n\r\t")
             if voice_part:
                 spoken_text = voice_part
-                
+
         audio_bytes = text_to_speech_bytes(spoken_text)
         if audio_bytes:
             st.session_state.last_audio_bytes = audio_bytes
@@ -692,24 +692,24 @@ def autoplay_audio(audio_bytes):
 def get_accessibility_css():
     hc = st.session_state.high_contrast
     sz = st.session_state.font_size
-    
+
     bg_color = "#000000" if hc else "#0b0f19"
     text_color = "#ffff00" if hc else "#ffffff"
     card_bg = "#000000" if hc else "rgba(30, 41, 59, 0.5)"
     card_border = "3px solid #ffff00" if hc else "1px solid rgba(255, 255, 255, 0.08)"
-    
+
     font_base = "22px" if sz == "Large" else "28px"
     font_h1 = "40px" if sz == "Large" else "50px"
     font_h2 = "32px" if sz == "Large" else "42px"
     font_h3 = "26px" if sz == "Large" else "34px"
-    
+
     try:
         with open("assets/styles.css", "r", encoding="utf-8") as f:
             styles_css = f.read()
     except Exception as e:
         print(f"[DEBUG] Error reading assets/styles.css: {e}")
         styles_css = ""
-        
+
     css = f"""
     <style>
     :root {{
@@ -923,10 +923,10 @@ def draw_handsfree_voice_component():
 # --- UNIFIED COMMAND HANDLER ---
 def execute_command(command: str):
     cmd_clean = command.strip().lower()
-    
+
     canonical_name = ""
     key = ""
-    
+
     # Map to canonical names and internal keys
     if "describe" in cmd_clean or "surrounding" in cmd_clean:
         canonical_name = "Describe my surroundings"
@@ -965,22 +965,22 @@ def execute_command(command: str):
         st.session_state.debug_camera_activated = False
         from agents.speech_replay_agent import replay_last_response
         display_text, voice_text = replay_last_response()
-        
+
         st.session_state.last_response_text = display_text
         st.session_state.response_received_time = time.time()
-        
+
         if "last_response" in st.session_state and st.session_state.last_response:
             st.session_state.info_msg = "Repeating last response."
         else:
             st.session_state.info_msg = ""
-            
+
         speak_and_play(voice_text)
-            
+
     elif key == "emergency":
         st.session_state.camera_active = False
         st.session_state.debug_camera_activated = False
         st.session_state.trigger_emergency = True
-        
+
     else:
         # Camera activation
         st.session_state.camera_active = True
@@ -1000,23 +1000,23 @@ if "start_voice" in st.query_params:
 # --- RUN VOICE INTERACTION PIPELINE ---
 if st.session_state.get("start_voice_pipeline", False):
     st.session_state.start_voice_pipeline = False
-    
+
     # 1. Stop currently playing speech
     try:
         ctypes.windll.winmm.mciSendStringW('close voice_audio', None, 0, 0)
     except Exception:
         pass
-    
+
     # Initialize recognizer
     r = sr.Recognizer()
     r.dynamic_energy_threshold = True
-    
+
     # 2. Speak ONLY: "Listening to your command."
     speak_and_play("Listening to your command.", wait=True)
-    
+
     # Wait approximately 1 second after speaking before starting microphone
     time.sleep(1.0)
-    
+
     # Reset debug variables
     st.session_state.debug_wake_word_heard = "Bypassed"
     st.session_state.debug_recognized_speech = "Listening..."
@@ -1024,31 +1024,31 @@ if st.session_state.get("start_voice_pipeline", False):
     st.session_state.debug_confidence_score = "0.0%"
     st.session_state.debug_current_command = "None"
     st.session_state.debug_camera_activated = False
-    
+
     # 3. Start listening continuously for 5 seconds
     recorded_bytes = record_fixed_duration(seconds=5, sample_rate=44100)
-    
+
     # Convert recorded bytes to AudioData
     audio_data = sr.AudioData(recorded_bytes, 44100, 2)
-    
+
     # Recognize speech using Google
     try:
         speech_text = r.recognize_google(audio_data)
         print(f"[DEBUG] Speech recognized: '{speech_text}'")
         st.session_state.debug_recognized_speech = speech_text
-        
+
         # Pass to the existing Speech Impairment Helper (detect_intent)
         custom_prons = st.session_state.get("custom_pronunciations", {})
         res = detect_intent(speech_text, custom_prons)
         intent = res["intent"]
         confidence = res["confidence"]
-        
+
         # Map to canonical matched command
         matched_cmd = INTENT_CANONICAL_MAP.get(intent, "Describe my surroundings")
-        
+
         st.session_state.debug_matched_command = matched_cmd
         st.session_state.debug_confidence_score = f"{confidence:.1f}%"
-        
+
         # Immediately execute the interpreted command
         execute_command(matched_cmd)
     except sr.UnknownValueError:
@@ -1072,7 +1072,7 @@ if st.session_state.get("start_voice_pipeline", False):
         st.session_state.debug_matched_command = "None"
         st.session_state.debug_confidence_score = "0.0%"
         speak_and_play("An error occurred during speech recognition.")
-        
+
     st.rerun()
 
 # --- PROCESS IMAGE ANALYSIS ON SHUTTER CLICK ---
@@ -1081,15 +1081,15 @@ if st.session_state.get("analysis_in_progress", False):
     img = st.session_state.uploaded_img
     cmd = st.session_state.get("current_command", "")
     st.session_state.current_command = "" # reset
-    
+
     if img:
         with st.spinner("Analyzing image..."):
             result = route_and_solve_task(img, cmd)
-            
+
             # Save response
             st.session_state.last_response_text = result["final_response"]
             st.session_state.response_received_time = time.time()
-            
+
             # Map invoked agent to friendly name
             agent_name = "Supervisor Agent"
             if result["agents_invoked"]:
@@ -1110,11 +1110,11 @@ if st.session_state.get("analysis_in_progress", False):
                     agent_name = "Assist Me"
                 elif primary_agent == "Emergency SOS":
                     agent_name = "Emergency Help"
-            
+
             # Save to speech replay agent memory
             from agents.speech_replay_agent import save_last_response
             save_last_response(agent_name, result["final_response"])
-            
+
             # Save log to history
             st.session_state.history.insert(0, {
                 "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -1122,7 +1122,7 @@ if st.session_state.get("analysis_in_progress", False):
                 "summary": cmd,
                 "details": result["final_response"]
             })
-            
+
             # Output vocal prompt
             st.session_state.play_audio = None
             speak_and_play("Analysis complete. " + result["final_response"])
@@ -1196,6 +1196,20 @@ st.html("""
             }
         }
 
+        const settingsMarker = doc.querySelector('#hdr-settings-btn');
+        if (settingsMarker) {
+            const parent = settingsMarker.closest('.element-container');
+            if (parent) {
+                const sibling = parent.nextElementSibling;
+                if (sibling) {
+                    const btn = sibling.querySelector('div[data-testid="stButton"] button');
+                    if (btn && btn.id !== 'settings-btn-custom') {
+                        btn.id = 'settings-btn-custom';
+                    }
+                }
+            }
+        }
+
         const talkMarker = doc.querySelector('#voice-btn-container');
         if (talkMarker) {
             const parent = talkMarker.closest('.element-container');
@@ -1219,14 +1233,14 @@ st.html("""
 with st.sidebar:
     st.markdown("<h2 class='sidebar-title'>👁️ VisionAssist</h2>", unsafe_allow_html=True)
     st.markdown("---")
-    
+
     # App Mode Selector
     app_mode = st.radio("Application Interface", ["♿ Accessibility Portal", "🛠️ Developer / Judge Mode"])
     if app_mode == "♿ Accessibility Portal":
         st.session_state.accessibility_mode = True
     else:
         st.session_state.accessibility_mode = False
-        
+
     st.markdown("---")
     st.markdown("### Supported Commands")
     st.markdown("""
@@ -1240,7 +1254,7 @@ with st.sidebar:
     """)
     st.markdown("---")
     st.markdown("<p style='text-align: center; font-size: 0.85rem;'>System Mode: Multimodal</p>", unsafe_allow_html=True)
-    
+
     if not st.session_state.accessibility_mode:
         st.markdown("---")
         st.markdown("### 🔍 Voice Debug Console")
@@ -1258,20 +1272,169 @@ if st.session_state.get("demo_active", False):
     importlib.reload(demo)
     demo.play_demo()
     st.stop()
-
+in_camera_mode = False
 if st.session_state.accessibility_mode:
     in_camera_mode = (
         st.session_state.get("camera_active", False) or 
         st.session_state.get("camera_analyzing", False) or 
         st.session_state.get("camera_completed", False)
     )
-    if in_camera_mode:
-        st.markdown("<div id='camera-mode-marker'></div>", unsafe_allow_html=True)
-        
+    # =====================================================
+# CAMERA MODE HAS PRIORITY
+# =====================================================
+if in_camera_mode:
+
+    st.markdown("<div class='camera-portal-interface'>", unsafe_allow_html=True)
+
+    # 1. Live Camera Mode
+    if st.session_state.get("camera_active", False):
+        if not st.session_state.get("camera_announced", False):
+            st.session_state.camera_announced = True
+            speak_and_play("Starting camera.")
+
+        st.markdown("""
+            <div class="camera-analyzing-card" style="border: 2px solid #ef4444 !important;">
+                <h1 style="font-size: 42px !important; color: #ef4444 !important; font-weight: 900; margin: 0 0 10px 0; letter-spacing: 2px;">📷 CAMERA ACTIVE</h1>
+                <p style="font-size: 22px !important; color: #ffffff !important; font-weight: bold; margin: 0;">Point your camera toward the object.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("<div id='camera-anchor'></div>", unsafe_allow_html=True)
+        cam_image = st.camera_input("Capture Shutter Feed", key=f"cam_input_{st.session_state.get('camera_session_id', 0)}", label_visibility="collapsed")
+        st.markdown("""
+             <script>
+            setTimeout(function(){
+             const el=document.getElementById("camera-anchor");
+             if(el){
+             el.scrollIntoView({
+            behavior:"smooth",
+            block:"start"
+              });
+             }
+             },200);
+             </script>
+               """,unsafe_allow_html=True)
+        # Cancel Button
+        st.markdown("<div class='camera-cancel-btn-container'>", unsafe_allow_html=True)
+        if st.button("❌ Cancel", key="btn_cancel_camera_mode", use_container_width=True):
+            st.session_state.camera_active = False
+            st.session_state.debug_camera_activated = False
+            st.rerun()
+        st.markdown("</div>", unsafe_allow_html=True)
+
+        if cam_image:
+            st.session_state.captured_img_data = Image.open(cam_image)
+            st.session_state.camera_active = False
+            st.session_state.camera_analyzing = True
+            speak_and_play("Analyzing image. Please wait.")
+            st.rerun()
+
+        # 2. Analyzing Mode
+    elif st.session_state.get("camera_analyzing", False):
+        st.markdown("<div class='camera-captured-container'>", unsafe_allow_html=True)
+        st.image(st.session_state.captured_img_data, use_container_width=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+        st.markdown("""
+            <div class="camera-analyzing-card">
+                <h2>⏳ Analyzing Image...</h2>
+                <p>Please wait while the AI processes your image.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        # Run the AI logic
+        cmd = st.session_state.get("current_command", "")
+        st.session_state.current_command = "" # reset
+
+        # Call route_and_solve_task (synchronously)
+        with st.spinner("Analyzing image..."):
+            result = route_and_solve_task(st.session_state.captured_img_data, cmd)
+
+            # Save response
+            st.session_state.last_response_text = result["final_response"]
+            st.session_state.response_received_time = time.time()
+
+            # Save to speech replay agent memory
+            from agents.speech_replay_agent import save_last_response
+            # Map invoked agent to friendly name
+            agent_name = "Supervisor Agent"
+            if result["agents_invoked"]:
+                primary_agent = result["agents_invoked"][0]
+                if primary_agent == "Scene Agent":
+                    agent_name = "Describe My Surroundings"
+                elif primary_agent == "Text Reader":
+                    agent_name = "Read Text / Image"
+                elif primary_agent == "Object Detector":
+                    agent_name = "Identify Objects"
+                elif primary_agent == "Navigation Assistant":
+                    agent_name = "Help Me Navigate"
+                elif primary_agent == "Daily Assistant":
+                    agent_name = "Identify Currency" if "currency" in cmd.lower() else "Daily Assistant"
+                elif primary_agent == "Currency Recognition":
+                    agent_name = "Identify Currency"
+                elif primary_agent == "Assist Agent":
+                    agent_name = "Assist Me"
+                elif primary_agent == "Emergency SOS":
+                    agent_name = "Emergency Help"
+            save_last_response(agent_name, result["final_response"])
+
+            # Save log to history
+            st.session_state.history.insert(0, {
+                "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "type": ", ".join(result["agents_invoked"]) if result["agents_invoked"] else "Supervisor Agent",
+                "summary": cmd,
+                "details": result["final_response"]
+            })
+
+            st.session_state.camera_analyzing = False
+            st.session_state.camera_completed = True
+
+            st.session_state.play_audio = None
+            speak_and_play("Analysis complete. " + result["final_response"])
+            st.rerun()
+
+        # 3. Completed/Results Mode
+    elif st.session_state.get("camera_completed", False):
+        st.markdown("<div class='camera-captured-container'>", unsafe_allow_html=True)
+        st.image(st.session_state.captured_img_data, use_container_width=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+        st.markdown(f"""
+            <div class="camera-result-card">
+                <h2>🔊 AI Analysis Response</h2>
+                <p style="font-size: 26px !important; line-height: 1.5; font-weight: bold;">{st.session_state.last_response_text}</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        col_res1, col_res2 = st.columns(2)
+        with col_res1:
+            # Retake Photo
+            st.markdown("<div class='camera-retake-btn-container'>", unsafe_allow_html=True)
+            if st.button("🔄 Retake Photo", key="btn_camera_retake", use_container_width=True):
+                st.session_state.camera_completed = False
+                st.session_state.camera_active = True
+                st.session_state.camera_session_id = st.session_state.get("camera_session_id", 0) + 1
+                st.rerun()
+            st.markdown("</div>", unsafe_allow_html=True)
+        with col_res2:
+            # Back to Home
+            st.markdown("<div class='camera-home-btn-container'>", unsafe_allow_html=True)
+            if st.button("🏠 Back to Home", key="btn_camera_home", use_container_width=True):
+                st.session_state.camera_completed = False
+                st.session_state.camera_active = False
+                st.session_state.debug_camera_activated = False
+                st.session_state.captured_img_data = None
+                st.rerun()
+            st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+elif st.session_state.accessibility_mode:
+
     st.markdown("<div class='portal-main-elements'>", unsafe_allow_html=True)
 
-    # 2-Column Header with Watch Demo button
-    col_hdr1, col_hdr2 = st.columns([3, 1])
+    # 2-Column Header with Watch Demo 
+    col_hdr1, col_hdr2 = st.columns([4, 1])
     with col_hdr1:
         st.markdown("<h1 style='margin: 0; font-size: 48px;'>♿ VisionAssist Accessibility Hub</h1>", unsafe_allow_html=True)
     with col_hdr2:
@@ -1279,15 +1442,15 @@ if st.session_state.accessibility_mode:
         if st.button("▶️ Watch Demo", key="watch_demo_hdr_btn", use_container_width=True):
             st.session_state.demo_active = True
             st.rerun()
-            
 
-    
+
+
     # --- LOW CONFIDENCE DISAMBIGUATION INTERFACE ---
     if st.session_state.disambiguation_active:
         st.markdown("<div class='glass-card' style='border: 3px solid #f59e0b !important;'>", unsafe_allow_html=True)
         st.markdown("<h2>❓ Command Confirmation</h2>", unsafe_allow_html=True)
         st.markdown("<p style='font-weight: bold;'>⚠️ I did not fully understand. Did you mean one of these commands?</p>", unsafe_allow_html=True)
-        
+
         # Display top matches
         options = st.session_state.disambiguation_options
         if options:
@@ -1295,7 +1458,7 @@ if st.session_state.accessibility_mode:
                 display_label = opt["display_name"]
                 intent_key = opt["intent"]
                 score = opt["score"]
-                
+
                 # Render large confirmation button
                 if st.button(f"👉 Yes, {display_label}", key=f"confirm_opt_{intent_key}_{idx}", use_container_width=True):
                     # Confirmed! Clean state and auto-train pronunciation
@@ -1303,13 +1466,13 @@ if st.session_state.accessibility_mode:
                     raw_speech = st.session_state.disambiguation_command
                     norm_speech = normalize_command(raw_speech)
                     st.session_state.custom_pronunciations[norm_speech] = intent_key
-                    
+
                     # Run target canonical command
                     trigger_command(display_label)
                     st.rerun()
         else:
             st.markdown("<p>No matching commands found.</p>", unsafe_allow_html=True)
-            
+
         # Cancel Button
         if st.button("❌ No, cancel command", key="cancel_disambiguation_btn", use_container_width=True):
             st.session_state.disambiguation_active = False
@@ -1317,13 +1480,13 @@ if st.session_state.accessibility_mode:
             st.session_state.disambiguation_options = []
             speak_and_play("Command cancelled.")
             st.rerun()
-            
+
         st.markdown("</div>", unsafe_allow_html=True)
     if st.session_state.trigger_emergency:
         st.session_state.trigger_emergency = False
         st.session_state.emergency_active = True
         st.query_params["emergency"] = "true"
-        
+
         # Reset tracking states for a fresh emergency trigger
         st.session_state.emergency_activated_spoken = False
         st.session_state.emergency_getting_location_spoken = False
@@ -1334,19 +1497,19 @@ if st.session_state.accessibility_mode:
         st.session_state.emergency_email_failed = False
         st.session_state.gps_connected = False
         st.session_state.gps_denied = False
-        
+
         # Clear location parameter cache if any exists from previous runs
         for k in ["lat", "lon", "acc", "gps_error"]:
             if k in st.query_params:
                 del st.query_params[k]
-                
+
         # Trigger simulated backend API endpoint
         call_emergency_api("/api/emergency/start", {
             "timestamp": datetime.datetime.now().isoformat(),
             "guardian_name": st.session_state.guardian_name,
             "guardian_phone": st.session_state.guardian_phone
         })
-        
+
         st.rerun()
 
     if st.session_state.emergency_active:
@@ -1369,14 +1532,14 @@ if st.session_state.accessibility_mode:
                 user_lat = str(loc["coords"]["latitude"])
                 user_lon = str(loc["coords"]["longitude"])
                 user_acc = str(loc["coords"].get("accuracy", 0.0))
-                
+
                 if not st.session_state.get("emergency_location_acquired_spoken", False):
                     st.session_state.emergency_location_acquired_spoken = True
                     speak_and_play("Location acquired.", wait=True)
             else:
                 st.session_state.gps_connected = False
                 st.session_state.gps_denied = True
-                
+
                 if not st.session_state.get("emergency_location_denied_spoken", False):
                     st.session_state.emergency_location_denied_spoken = True
                     speak_and_play("Unable to access location. You can still notify your guardian.", wait=True)
@@ -1386,7 +1549,7 @@ if st.session_state.accessibility_mode:
             param_lon = st.query_params.get("lon")
             param_acc = st.query_params.get("acc")
             param_err = st.query_params.get("gps_error")
-            
+
             if param_lat and param_lon and param_lat != "failed" and param_lon != "failed":
                 st.session_state.gps_connected = True
                 st.session_state.gps_denied = False
@@ -1428,7 +1591,7 @@ if st.session_state.accessibility_mode:
         elif st.session_state.gps_connected:
             accuracy_m = float(user_acc) if user_acc and user_acc != "failed" else 0.0
             maps_url = f"https://maps.google.com/?q={user_lat},{user_lon}"
-            
+
             # Display GPS details
             st.markdown(f"""
             <div class='glass-card' style='border: 3px solid #10b981 !important; background-color: rgba(16, 185, 129, 0.08) !important; padding: 25px; margin-bottom: 20px; border-radius: 16px;'>
@@ -1472,7 +1635,7 @@ if st.session_state.accessibility_mode:
             if not st.session_state.emergency_email_sent and not st.session_state.emergency_email_failed:
                 now_dt_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 subj = "🚨 VisionAssist Emergency Alert"
-                
+
                 if st.session_state.gps_connected:
                     bdy = f"""Emergency assistance has been activated.
 
@@ -1501,7 +1664,7 @@ Generated automatically by VisionAssist AI."""
                     send_emergency_email(subj, bdy, st.session_state.guardian_email)
                     st.session_state.emergency_email_sent = True
                     st.session_state.emergency_email_failed = False
-                    
+
                     call_emergency_api("/api/emergency/share-location", {
                         "latitude": float(user_lat) if st.session_state.gps_connected else None,
                         "longitude": float(user_lon) if st.session_state.gps_connected else None,
@@ -1556,9 +1719,9 @@ Generated automatically by VisionAssist AI."""
         # --- 5. LIVE PROGRESS STATUS PANEL ---
         st.markdown("<h3 style='margin: 10px 0;'>📋 Live Progress Status</h3>", unsafe_allow_html=True)
         status_items = []
-        
+
         status_items.append(("✓ Emergency Activated", "#10b981"))
-        
+
         if st.session_state.gps_connected:
             status_items.append(("✓ GPS Connected", "#10b981"))
         elif st.session_state.gps_denied:
@@ -1613,16 +1776,16 @@ Generated automatically by VisionAssist AI."""
             st.session_state.emergency_dial_name = None
             if "emergency_cancel_time" in st.session_state:
                 del st.session_state.emergency_cancel_time
-            
+
             for k in ["emergency", "lat", "lon", "acc", "gps_error"]:
                 if k in st.query_params:
                     del st.query_params[k]
-                    
+
             call_emergency_api("/api/emergency/end", {
                 "timestamp": datetime.datetime.now().isoformat(),
                 "status": "cancelled"
             })
-            
+
             speak_and_play("Emergency alert cancelled.")
             st.session_state.info_msg = "✅ Emergency alert cancelled."
             st.rerun()
@@ -1646,16 +1809,16 @@ Generated automatically by VisionAssist AI."""
                 st.session_state.emergency_dial_name = None
                 if "emergency_cancel_time" in st.session_state:
                     del st.session_state.emergency_cancel_time
-                
+
                 for k in ["emergency", "lat", "lon", "acc", "gps_error"]:
                     if k in st.query_params:
                         del st.query_params[k]
-                        
+
                 call_emergency_api("/api/emergency/end", {
                     "timestamp": datetime.datetime.now().isoformat(),
                     "status": "auto_completed"
                 })
-                
+
                 speak_and_play("Emergency alert completed.")
                 st.session_state.info_msg = "✅ Emergency alert completed."
                 st.rerun()
@@ -1664,8 +1827,8 @@ Generated automatically by VisionAssist AI."""
                 st.rerun()
 
         st.markdown("<div style='margin-bottom: 30px;'></div>", unsafe_allow_html=True)
-        st.stop()
-        
+
+
     # --- 2. VOICE CONTROLS (RENDER FOR VOICE / HYBRID MODES) ---
     if st.session_state.interaction_mode in ["Hybrid Mode", "Voice Only"]:
         # Wrap native Streamlit button in our container
@@ -1700,13 +1863,13 @@ Generated automatically by VisionAssist AI."""
         matched_cmd = st.session_state.get("debug_matched_command", "None")
         conf_score = st.session_state.get("debug_confidence_score", "0.0%")
         hc = st.session_state.high_contrast
-        
+
         bg_col = "#000000" if hc else "rgba(30, 41, 59, 0.4)"
         border_col = "2px solid #ffff00" if hc else "2px solid rgba(255, 255, 255, 0.05)"
         text_col = "#ffff00" if hc else "#ffffff"
         match_col = "#ffff00" if hc else "#4f46e5"
         conf_col = "#ffff00" if hc else "#10b981"
-        
+
         if rec_speech and rec_speech != "None":
             st.markdown(f"""
             <div style="background-color: {bg_col}; padding: 20px; border-radius: 12px; border: {border_col}; margin-bottom: 15px;">
@@ -1714,7 +1877,7 @@ Generated automatically by VisionAssist AI."""
                 <h3 style="margin: 0; font-size: 26px !important; font-weight: 700; color: {text_col} !important;">"{rec_speech}"</h3>
             </div>
             """, unsafe_allow_html=True)
-            
+
         if matched_cmd and matched_cmd != "None":
             st.markdown(f"""
             <div style="background-color: {bg_col}; padding: 20px; border-radius: 12px; border: {border_col}; margin-bottom: 25px;">
@@ -1728,25 +1891,25 @@ Generated automatically by VisionAssist AI."""
     if st.session_state.interaction_mode in ["Hybrid Mode", "Touch Only"]:
         with st.container(border=True):
             st.markdown("## Touch Controls")
-            
+
             # Row 1: Describe My Surroundings (Full Width)
             st.markdown("<div id='touch-btn-describe'></div>", unsafe_allow_html=True)
             if st.button("Describe My Surroundings", key="btn_touch_describe", use_container_width=True):
                 speak_and_play("Describe My Surroundings selected.", wait=True)
                 execute_command(COMMAND_MAP["Describe My Surroundings"])
                 st.rerun()
-                
+
             st.markdown("<div class='touch-row-spacer'></div>", unsafe_allow_html=True)
-            
+
             # Row 2: Help Me Navigate (Full Width)
             st.markdown("<div id='touch-btn-nav'></div>", unsafe_allow_html=True)
             if st.button("Help Me Navigate", key="btn_touch_nav", use_container_width=True):
                 speak_and_play("Help Me Navigate selected.", wait=True)
                 execute_command(COMMAND_MAP["Help Me Navigate"])
                 st.rerun()
-                
+
             st.markdown("<div class='touch-row-spacer'></div>", unsafe_allow_html=True)
-            
+
             # Row 3: Read Text / Image & Identify Objects (Two Columns)
             col_read, col_objects = st.columns(2)
             with col_read:
@@ -1761,9 +1924,9 @@ Generated automatically by VisionAssist AI."""
                     speak_and_play("Identify Objects selected.", wait=True)
                     execute_command(COMMAND_MAP["Identify Objects"])
                     st.rerun()
-                
+
             st.markdown("<div class='touch-row-spacer'></div>", unsafe_allow_html=True)
-            
+
             # Row 4: Assist Me & Identify Currency (Two Columns)
             col_assist, col_currency = st.columns(2)
             with col_assist:
@@ -1778,16 +1941,16 @@ Generated automatically by VisionAssist AI."""
                     speak_and_play("Identify Currency selected.", wait=True)
                     execute_command(COMMAND_MAP["Identify Currency"])
                     st.rerun()
-                    
+
             st.markdown("<div class='touch-row-spacer'></div>", unsafe_allow_html=True)
-            
+
             # Row 5: Repeat Last Response (Full Width)
             st.markdown("<div id='touch-btn-repeat'></div>", unsafe_allow_html=True)
             if st.button("Repeat Last Response", key="btn_touch_repeat", use_container_width=True):
                 speak_and_play("Repeat Last Response selected.", wait=True)
                 execute_command(COMMAND_MAP["Repeat Last Response"])
                 st.rerun()
-                
+
             st.markdown("<div class='touch-row-spacer'></div>", unsafe_allow_html=True)
             # Row 6: Emergency Help (Full Width)
             st.markdown("<div id='touch-btn-emergency'></div>", unsafe_allow_html=True)
@@ -1833,7 +1996,7 @@ Generated automatically by VisionAssist AI."""
         with st.container(border=True):
             st.markdown("<h2>🔊 Spoken Output Response</h2>", unsafe_allow_html=True)
             st.write(st.session_state.last_response_text)
-            
+
             # Display auto-reset countdown if timer is active
             if "response_received_time" in st.session_state and not st.session_state.emergency_active:
                 elapsed = time.time() - st.session_state.response_received_time
@@ -1849,7 +2012,8 @@ Generated automatically by VisionAssist AI."""
                     st.session_state.play_audio = None
 
     # --- 7. ACCESSIBILITY SETTINGS PANEL ---
-    with st.expander("♿ System Display Preferences", expanded=False):
+    st.markdown("<div id='settings-anchor'></div>", unsafe_allow_html=True)
+    with st.expander("♿ System Display Preferences", expanded=st.session_state.get('_expand_settings', False)):
         col_set1, col_set2 = st.columns(2)
         with col_set1:
             st.session_state.interaction_mode = st.selectbox(
@@ -1862,7 +2026,7 @@ Generated automatically by VisionAssist AI."""
             st.session_state.font_size = st.selectbox("Text Typography Size", ["Large", "Extra Large"], index=0 if st.session_state.font_size == "Large" else 1)
             st.session_state.voice_output_enabled = st.toggle("Enable Vocal Speech Synthesis", value=st.session_state.voice_output_enabled)
         st.button("Save Settings & Apply Layout", key="accessibility_save_btn")
-        
+
         st.markdown("<hr style='border-color: rgba(255,255,255,0.15); margin: 20px 0;'>", unsafe_allow_html=True)
         st.markdown("<h3>📞 Guardian Emergency Contact</h3>", unsafe_allow_html=True)
         col_g1, col_g2 = st.columns(2)
@@ -1871,13 +2035,13 @@ Generated automatically by VisionAssist AI."""
             g_email = st.text_input("Guardian Email Address", value=st.session_state.guardian_email, key="guardian_email_input")
         with col_g2:
             g_phone = st.text_input("Guardian Phone Number", value=st.session_state.guardian_phone, key="guardian_phone_input")
-            
+
         with st.expander("📧 Configured SMTP Settings (For automatic alert dispatch)", expanded=False):
             smtp_srv = st.text_input("SMTP Server", value=st.session_state.smtp_server, key="smtp_server_input")
             smtp_prt = st.number_input("SMTP Port", value=st.session_state.smtp_port, min_value=1, max_value=65535, key="smtp_port_input")
             smtp_usr = st.text_input("SMTP Username / Sender Email", value=st.session_state.smtp_username, key="smtp_username_input")
             smtp_pwd = st.text_input("SMTP Password", value=st.session_state.smtp_password, type="password", key="smtp_password_input")
-            
+
         if st.button("💾 Save Guardian Contact", key="save_guardian_btn", use_container_width=True):
             st.session_state.guardian_name = g_name
             st.session_state.guardian_phone = g_phone
@@ -1891,143 +2055,13 @@ Generated automatically by VisionAssist AI."""
             st.success(f"Saved: {g_name}")
             st.rerun()
 
+    # Reset expand flag so settings panel doesn't stay open on future reruns
+    if st.session_state.get('_expand_settings', False):
+        st.session_state._expand_settings = False
+
     # Close the portal-main-elements container
     st.markdown("</div>", unsafe_allow_html=True)
 
-    # --- CAMERA MODE WORKFLOW AND INTERFACE (RESTORED & ENHANCED) ---
-    if in_camera_mode:
-        st.markdown("<div class='camera-portal-interface'>", unsafe_allow_html=True)
-        
-        # 1. Live Camera Mode
-        if st.session_state.get("camera_active", False):
-            if not st.session_state.get("camera_announced", False):
-                st.session_state.camera_announced = True
-                speak_and_play("Starting camera.")
-                
-            st.markdown("""
-            <div class="camera-analyzing-card" style="border: 2px solid #ef4444 !important;">
-                <h1 style="font-size: 42px !important; color: #ef4444 !important; font-weight: 900; margin: 0 0 10px 0; letter-spacing: 2px;">📷 CAMERA ACTIVE</h1>
-                <p style="font-size: 22px !important; color: #ffffff !important; font-weight: bold; margin: 0;">Point your camera toward the object.</p>
-            </div>
-            """, unsafe_allow_html=True)
-            
-            st.markdown("<div id='camera-anchor'></div>", unsafe_allow_html=True)
-            cam_image = st.camera_input("Capture Shutter Feed", key=f"cam_input_{st.session_state.get('camera_session_id', 0)}", label_visibility="collapsed")
-            
-            # Cancel Button
-            st.markdown("<div class='camera-cancel-btn-container'>", unsafe_allow_html=True)
-            if st.button("❌ Cancel", key="btn_cancel_camera_mode", use_container_width=True):
-                st.session_state.camera_active = False
-                st.session_state.debug_camera_activated = False
-                st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
-            
-            if cam_image:
-                st.session_state.captured_img_data = Image.open(cam_image)
-                st.session_state.camera_active = False
-                st.session_state.camera_analyzing = True
-                speak_and_play("Analyzing image. Please wait.")
-                st.rerun()
-                
-        # 2. Analyzing Mode
-        elif st.session_state.get("camera_analyzing", False):
-            st.markdown("<div class='camera-captured-container'>", unsafe_allow_html=True)
-            st.image(st.session_state.captured_img_data, use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
-            
-            st.markdown("""
-            <div class="camera-analyzing-card">
-                <h2>⏳ Analyzing Image...</h2>
-                <p>Please wait while the AI processes your image.</p>
-            </div>
-            """, unsafe_allow_html=True)
-            
-            # Run the AI logic
-            cmd = st.session_state.get("current_command", "")
-            st.session_state.current_command = "" # reset
-            
-            # Call route_and_solve_task (synchronously)
-            with st.spinner("Analyzing image..."):
-                result = route_and_solve_task(st.session_state.captured_img_data, cmd)
-                
-                # Save response
-                st.session_state.last_response_text = result["final_response"]
-                st.session_state.response_received_time = time.time()
-                
-                # Save to speech replay agent memory
-                from agents.speech_replay_agent import save_last_response
-                # Map invoked agent to friendly name
-                agent_name = "Supervisor Agent"
-                if result["agents_invoked"]:
-                    primary_agent = result["agents_invoked"][0]
-                    if primary_agent == "Scene Agent":
-                        agent_name = "Describe My Surroundings"
-                    elif primary_agent == "Text Reader":
-                        agent_name = "Read Text / Image"
-                    elif primary_agent == "Object Detector":
-                        agent_name = "Identify Objects"
-                    elif primary_agent == "Navigation Assistant":
-                        agent_name = "Help Me Navigate"
-                    elif primary_agent == "Daily Assistant":
-                        agent_name = "Identify Currency" if "currency" in cmd.lower() else "Daily Assistant"
-                    elif primary_agent == "Currency Recognition":
-                        agent_name = "Identify Currency"
-                    elif primary_agent == "Assist Agent":
-                        agent_name = "Assist Me"
-                    elif primary_agent == "Emergency SOS":
-                        agent_name = "Emergency Help"
-                save_last_response(agent_name, result["final_response"])
-                
-                # Save log to history
-                st.session_state.history.insert(0, {
-                    "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
-                    "type": ", ".join(result["agents_invoked"]) if result["agents_invoked"] else "Supervisor Agent",
-                    "summary": cmd,
-                    "details": result["final_response"]
-                })
-                
-                st.session_state.camera_analyzing = False
-                st.session_state.camera_completed = True
-                
-                st.session_state.play_audio = None
-                speak_and_play("Analysis complete. " + result["final_response"])
-                st.rerun()
-                
-        # 3. Completed/Results Mode
-        elif st.session_state.get("camera_completed", False):
-            st.markdown("<div class='camera-captured-container'>", unsafe_allow_html=True)
-            st.image(st.session_state.captured_img_data, use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
-            
-            st.markdown(f"""
-            <div class="camera-result-card">
-                <h2>🔊 AI Analysis Response</h2>
-                <p style="font-size: 26px !important; line-height: 1.5; font-weight: bold;">{st.session_state.last_response_text}</p>
-            </div>
-            """, unsafe_allow_html=True)
-            
-            col_res1, col_res2 = st.columns(2)
-            with col_res1:
-                # Retake Photo
-                st.markdown("<div class='camera-retake-btn-container'>", unsafe_allow_html=True)
-                if st.button("🔄 Retake Photo", key="btn_camera_retake", use_container_width=True):
-                    st.session_state.camera_completed = False
-                    st.session_state.camera_active = True
-                    st.session_state.camera_session_id = st.session_state.get("camera_session_id", 0) + 1
-                    st.rerun()
-                st.markdown("</div>", unsafe_allow_html=True)
-            with col_res2:
-                # Back to Home
-                st.markdown("<div class='camera-home-btn-container'>", unsafe_allow_html=True)
-                if st.button("🏠 Back to Home", key="btn_camera_home", use_container_width=True):
-                    st.session_state.camera_completed = False
-                    st.session_state.camera_active = False
-                    st.session_state.debug_camera_activated = False
-                    st.session_state.captured_img_data = None
-                    st.rerun()
-                st.markdown("</div>", unsafe_allow_html=True)
-                
-        st.markdown("</div>", unsafe_allow_html=True)
 
     # --- AUTOMATIC SMOOTH SCROLLING WRAPPER ---
     if st.session_state.get("scroll_to"):
@@ -2071,11 +2105,11 @@ else:
         "🚨 Emergency Assistant",
         "📜 Chat History Log"
     ]
-    
+
     st.sidebar.markdown("---")
     st.sidebar.markdown("### Modules Menu")
-    dev_selected = st.sidebar.selectbox("Go to module", pages)
-    
+    dev_selected = st.sidebar.selectbox("Go to module", pages, key="dev_selected")
+
     # Message logs banner
     if st.session_state.info_msg:
         st.info(st.session_state.info_msg)
@@ -2097,15 +2131,15 @@ else:
             <p>Select any module page using the dropdown in the sidebar to review the technical pipeline of specific agents.</p>
         </div>
         """, unsafe_allow_html=True)
-        
+
     elif dev_selected == "🎬 Demo & Tutorial":
         st.markdown("<h1>🎬 Demo & Tutorial</h1>", unsafe_allow_html=True)
         st.markdown("<p style='font-size: 20px;'>Launch the interactive guided onboarding tutorial to review the core system capabilities and voice commands.</p>", unsafe_allow_html=True)
-        
+
         if st.button("▶️ Launch Tour Demo", key="launch_dev_tour_btn", use_container_width=True):
             st.session_state.demo_active = True
             st.rerun()
-        
+
     elif dev_selected == "🖼️ Scene Description":
         st.markdown("<h1>🖼️ Scene Agent</h1>", unsafe_allow_html=True)
         uploaded_file = st.file_uploader("Upload Image File", type=["jpg", "jpeg", "png"], key="dev_scene_upload")
@@ -2119,7 +2153,7 @@ else:
                 speak_text(res)
             else:
                 st.warning("Please upload an image.")
-                
+
     elif dev_selected == "🔍 Object Detection":
         st.markdown("<h1>🔍 Object Detector Agent</h1>", unsafe_allow_html=True)
         from agents.object_agent import detect_objects_in_image
@@ -2133,7 +2167,7 @@ else:
                 speak_text(res)
             else:
                 st.warning("Please upload an image.")
-                
+
     elif dev_selected == "📝 Text Reader":
         st.markdown("<h1>📝 Text Reader Agent</h1>", unsafe_allow_html=True)
         from agents.text_reader_agent import read_text_from_image
@@ -2147,7 +2181,7 @@ else:
                 speak_text(res)
             else:
                 st.warning("Please upload an image.")
-                
+
     elif dev_selected == "🗺️ Navigation Assistant":
         st.markdown("<h1>🗺️ Navigation Agent</h1>", unsafe_allow_html=True)
         from agents.navigation_agent import guide_navigation
@@ -2161,7 +2195,7 @@ else:
                 speak_text(res)
             else:
                 st.warning("Please upload an image.")
-                
+
     elif dev_selected == "📅 Daily Assistant":
         st.markdown("<h1>📅 Daily Tasks Agent</h1>", unsafe_allow_html=True)
         from agents.daily_assistant_agent import identify_daily_task
@@ -2176,7 +2210,7 @@ else:
                 speak_text(res)
             else:
                 st.warning("Please upload an image.")
-                
+
     elif dev_selected == "🚨 Emergency Assistant":
         st.markdown("<h1>🚨 Emergency SOS Agent</h1>", unsafe_allow_html=True)
         from agents.emergency_agent import generate_emergency_guidance
@@ -2187,7 +2221,7 @@ else:
             st.warning("Emergency Alert Generated:")
             st.write(res)
             speak_text(res)
-            
+
     elif dev_selected == "📜 Chat History Log":
         st.markdown("<h1>📜 Chat History Log</h1>", unsafe_allow_html=True)
         for log in st.session_state.history:
